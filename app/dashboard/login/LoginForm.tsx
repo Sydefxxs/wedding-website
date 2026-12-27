@@ -12,7 +12,7 @@ export function LoginForm() {
     <form action={action} className="mt-8 space-y-6">
       <div>
         <label htmlFor="password" className="mb-2 block font-medium">Password</label>
-        <input id="password" name="password" type={show ? 'text' : 'password'} autoComplete="current-password" required autoFocus aria-describedby={error ? 'login-error' : undefined} aria-invalid={Boolean(error)} className={inputClass} />
+        <input id="password" name="password" type={show ? 'text' : 'password'} autoComplete="current-password" autoCapitalize="none" spellCheck={false} required autoFocus aria-describedby={error ? 'login-error' : undefined} aria-invalid={Boolean(error)} className={inputClass} />
         <label className="mt-3 flex w-fit cursor-pointer items-center gap-3 text-ink-2">
           <input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} className="size-5 accent-primary" /> Show password
         </label>

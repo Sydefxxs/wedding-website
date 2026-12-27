@@ -28,6 +28,15 @@ Everything is built — these steps just create the free accounts and connect th
 
 4. **Deploy**. You get a link like `wedding-website-xxxx.vercel.app`.
 
+### Your dashboard password
+Add one more variable in Vercel (**Settings → Environment Variables**), then redeploy (**Deployments → ⋯ → Redeploy**):
+
+| Name | Value |
+|---|---|
+| `DASHBOARD_PASSWORD` | the password you two will use, at least 12 characters. Don't reuse one from another site, and don't paste it in chat. |
+
+Then open **your-link/dashboard**. Changing this password later signs everybody out.
+
 ## 4. Let the editor run on that link
 In **sanity.io/manage → your project → API → CORS origins → Add**: your Vercel link (e.g. `https://wedding-website-xxxx.vercel.app`), tick **Allow credentials**. Later add your domain the same way.
 
