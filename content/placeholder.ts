@@ -155,11 +155,11 @@ export const placeholderContent: SiteContent = {
   faqs: [
     { id: 'f1', question: 'When should I RSVP by?', answer: 'Please RSVP by March 1, 2027 so we can give final numbers to our caterer.' },
     { id: 'f2', question: 'What should I wear?', answer: 'Formal: suits or tuxes, long or cocktail dresses.' },
-    { id: 'f3', question: 'Can I bring a date?', answer: 'Your invitation lists everyone we’ve saved a seat for. When you RSVP, you’ll see exactly who’s included.' },
+    { id: 'f3', question: 'Can I bring a date?', answer: 'Yes! Add your plus one when you RSVP so we can save them a seat.' },
     { id: 'f4', question: 'Are kids welcome?', answer: 'Kids are more than welcome! We just kindly ask that parents keep their children supervised throughout the evening.' },
     { id: 'f5', question: 'Is there parking?', answer: 'Yes, there’s parking at Santa Fe Event Center.' },
     { id: 'f6', question: 'Will the ceremony be unplugged?', answer: 'Yes, please keep phones away during the ceremony; our photographer has it covered and we’ll share everything after.' },
-    { id: 'f7', question: 'I have a dietary restriction.', answer: 'Tell us on the RSVP form and we’ll make sure you’re taken care of.' },
+    { id: 'f7', question: 'I have a dietary restriction.', answer: 'Add it to the note on your RSVP and we’ll make sure you’re taken care of.' },
     { id: 'f8', question: 'Who do I contact with questions?', answer: 'Text either of us, or email thegarzas04.24.2027@gmail.com and we’ll get back to you as soon as we can.' },
   ],
 

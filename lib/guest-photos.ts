@@ -1,5 +1,6 @@
 import { cacheLife, cacheTag } from 'next/cache'
-import { client } from '@/sanity/lib/client'
+import { writeClient } from '@/sanity/lib/write-client'
+import { PRIVATE_SETTINGS_ID } from './private-ids'
 import { isSanityConfigured } from '@/sanity/env'
 
 export type GuestPhoto = {
@@ -21,7 +22,8 @@ export async function getGuestPhotos(): Promise<GuestPhoto[]> {
   cacheTag('guest-photos', 'content')
   cacheLife('minutes')
   if (!isSanityConfigured) return []
-  return client
+  // Guest photos have private IDs, so only the server token can list them
+  return writeClient
     .fetch<GuestPhoto[]>(
       `*[_type == "guestPhoto" && hidden != true && defined(image.asset)] | order(uploadedAt desc)[0...500]{
         "id": _id, name, caption, uploadedAt,
@@ -40,8 +42,11 @@ export async function getUploadSettings(): Promise<UploadSettings> {
   cacheTag('content')
   cacheLife('minutes')
   if (!isSanityConfigured) return { open: true, requiresCode: false, saving: false }
-  const s = await client
-    .fetch<{ open?: boolean; code?: string } | null>(`*[_id == "siteSettings"][0]{ "open": guestUploadsOpen, "code": guestUploadCode }`)
+  const s = await writeClient
+    .fetch<{ open?: boolean; code?: string } | null>(
+      `{ "open": *[_id == "siteSettings"][0].guestUploadsOpen, "code": *[_id == $privateSettings][0].guestUploadCode }`,
+      { privateSettings: PRIVATE_SETTINGS_ID },
+    )
     .catch(() => null)
   return { open: s?.open !== false, requiresCode: Boolean(s?.code?.trim()), saving: true }
 }

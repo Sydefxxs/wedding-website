@@ -207,6 +207,9 @@ const interfaceText: Record<string, string> = {
   'That upload code doesn’t match — check the card on your table.': 'Ese código no coincide. Revisa la tarjeta de tu mesa.',
   'Something went wrong uploading that photo — please try again.': 'Algo salió mal al subir esa foto. Inténtalo de nuevo.',
 
+  'We couldn’t reach the site. Check your connection and try again; your answers are still here.': 'No pudimos conectar con la página. Revisa tu conexión e inténtalo de nuevo; tus respuestas siguen aquí.',
+  'We couldn’t save your RSVP just now. Your answers are still here, so please try again in a minute.': 'No pudimos guardar tu respuesta en este momento. Tus datos siguen aquí; inténtalo de nuevo en un minuto.',
+
   // Password page, confirmation email, table cards, no signal
   'We sent a copy to {email}.': 'Te enviamos una copia a {email}.',
   'Your reply': 'Tu respuesta',
@@ -297,6 +300,9 @@ const starterText: Record<string, string> = {
   'Help us get to [destination]': 'Ayúdanos a llegar a [destination]',
   'Amazon Registry': 'Mesa de regalos en Amazon',
   'For our first home': 'Para nuestro primer hogar',
+
+  'Yes! Add your plus one when you RSVP so we can save them a seat.': '¡Sí! Agrega a tu acompañante cuando confirmes para apartarle un lugar.',
+  'Add it to the note on your RSVP and we’ll make sure you’re taken care of.': 'Escríbelo en la nota de tu confirmación y nos encargaremos de todo.',
 
   'Things to Do': 'Qué hacer',
   'While you’re in town': 'Mientras estás en la ciudad',

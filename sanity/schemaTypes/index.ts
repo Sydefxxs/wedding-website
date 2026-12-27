@@ -1,7 +1,7 @@
 import { ctaSection, imageTextSection, navLink, photo, richTextSection } from './objects'
 import type { SchemaTypeDefinition } from 'sanity'
 import { SPANISH_FIELDS, esName } from '@/lib/i18n/fields'
-import { event, faq, galleryImage, guest, guestPhoto, invite, outfit, page, person, quizQuestion, registryLink, rsvp, siteSettings, storyMoment } from './documents'
+import { budgetItem, event, faq, galleryImage, guest, guestPhoto, invite, outfit, page, person, planContact, planItem, privateSettings, quizQuestion, registryLink, rsvp, siteSettings, storyMoment, task } from './documents'
 
 type FieldLike = { name: string; title?: string; type: string; rows?: number; group?: string }
 
@@ -21,5 +21,5 @@ function withSpanish<T>(schema: T): T {
 export const schemaTypes = ([
   photo, navLink, richTextSection, imageTextSection, ctaSection,
   siteSettings, event, storyMoment, person, faq, registryLink, galleryImage, guestPhoto, page, outfit, quizQuestion,
-  guest, rsvp, invite,
+  guest, rsvp, invite, planItem, planContact, task, budgetItem, privateSettings,
 ] as SchemaTypeDefinition[]).map(withSpanish)

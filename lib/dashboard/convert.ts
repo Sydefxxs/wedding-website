@@ -74,6 +74,12 @@ function convert(f: Field, v: unknown): unknown {
     if (!Number.isInteger(n) || n < (f.min ?? 0) || n > (f.max ?? 1e6)) throw new Error(`Use a whole number from ${f.min ?? 0} to ${f.max ?? 1e6}.`)
     return n
   }
+  if (f.type === 'money') {
+    const m = String(v ?? '').trim().replace(/^\$\s*/, '')
+    if (!m) return undefined
+    if (!/^(\d+|\d{1,3}(,\d{3})+)(\.\d{1,2})?$/.test(m) || Number(m.replaceAll(',', '')) > 1e6) throw new Error('Write an amount in dollars, like 1200 or 1,200.50')
+    return Number(m.replaceAll(',', ''))
+  }
   if (f.type === 'photo') {
     if (!v) return undefined
     const p = v as PhotoValue
@@ -137,6 +143,9 @@ function convert(f: Field, v: unknown): unknown {
     }
     case 'choice':
       if (!f.options?.some((o) => o.value === s)) throw new Error('Please pick one of the choices.')
+      return s
+    case 'date':
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(s) || !localToIso(`${s}T12:00`)) throw new Error('Please pick a date.')
       return s
     case 'slug':
       if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(s)) throw new Error('Use small letters, numbers and dashes only.')

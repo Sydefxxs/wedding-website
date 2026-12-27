@@ -3,7 +3,8 @@ import { CaretRight } from '@phosphor-icons/react/dist/ssr'
 import { PageTitle, Panel } from '@/components/dashboard/ui'
 import { requireOwner } from '@/lib/dashboard/auth'
 import { headCount, summarize } from '@/lib/dashboard/rsvp-summary'
-import { getGuestsAndRsvps, getOwnerGuestPhotos, getTodos } from '@/lib/dashboard/store'
+import { dayText, money, today, upcoming } from '@/lib/dashboard/planning'
+import { getGuestsAndRsvps, getOwnerGuestPhotos, getPlanning, getTodos } from '@/lib/dashboard/store'
 import { longDate, shortStamp } from '@/lib/dashboard/time'
 import { getContent } from '@/lib/content'
 
@@ -17,12 +18,15 @@ const headline = (s: { adults: number; children: number; plusOnes: number }) =>
 
 export default async function Overview() {
   await requireOwner()
-  const [{ guests, rsvps }, photos, todos, { settings }] = await Promise.all([getGuestsAndRsvps(), getOwnerGuestPhotos(), getTodos(), getContent()])
+  const [{ guests, rsvps }, photos, todos, { settings }, planning] = await Promise.all([getGuestsAndRsvps(), getOwnerGuestPhotos(), getTodos(), getContent(), getPlanning()])
   const s = summarize(rsvps, guests)
   const waitingPhotos = photos.filter((p) => p.state === 'waiting').length
   const now = new Date().getTime()
   const days = Math.max(0, Math.ceil((Date.parse(settings.date) - now) / DAY))
   const rsvpDays = Math.ceil((Date.parse(settings.rsvpDeadline) - now) / DAY)
+
+  const day = today(now)
+  const next = upcoming(planning.tasks, planning.costs).slice(0, 5)
 
   const stats = [
     { href: '/dashboard/rsvps', value: s.people, label: s.people === 1 ? 'person coming' : 'people coming', note: headline(s) },
@@ -46,6 +50,19 @@ export default async function Overview() {
       </ul>
 
       <div className="grid items-start gap-6 lg:grid-cols-2">
+        {next.length > 0 && (
+          <Panel title="Coming up" className="lg:col-span-2">
+            <ul className="divide-y divide-line">
+              {next.map((x) => (
+                <li key={x.id} className="flex items-baseline justify-between gap-4 py-3">
+                  <span className="min-w-0 break-words"><span className="font-medium">{x.title}</span>{x.owed && <span className="block text-[0.95rem] text-ink-2">{money(x.owed)} left to pay</span>}</span>
+                  <span className={x.due < day ? 'shrink-0 text-warning' : 'shrink-0 text-ink-2'}>{x.due === day ? 'Today' : `${x.due < day ? 'Late, ' : ''}${dayText(x.due, day)}`}</span>
+                </li>
+              ))}
+            </ul>
+            <Link href="/dashboard/to-do" className="mt-3 inline-flex min-h-11 items-center gap-2 text-gold">Open your to-do list and budget <CaretRight aria-hidden size={18} weight="light" /></Link>
+          </Panel>
+        )}
         <Panel title="Before you share the link">
           {todos.length ? (
             <ul className="divide-y divide-line">

@@ -38,7 +38,7 @@ Add one more variable in Vercel (**Settings → Environment Variables**), then r
 Then open **your-link/dashboard**. Changing this password later signs everybody out.
 
 ## 4. Let the editor run on that link
-In **sanity.io/manage → your project → API → CORS origins → Add**: your Vercel link (e.g. `https://wedding-website-xxxx.vercel.app`), tick **Allow credentials**. Later add your domain the same way.
+In **sanity.io/manage → your project → API → CORS origins → Add**: your Vercel link (e.g. `https://wedding-website-xxxx.vercel.app`), tick **Allow credentials**. Later add your domain the same way (step 7).
 
 Now open **your-link/studio**, log in with the same Sanity account — that's the editor.
 
@@ -55,11 +55,20 @@ Anyone with the link can RSVP — they type their name, their family name, how m
 
 A guest list is only for tracking: fill in `docs/guest-list-template.csv` (one row per family, names separated by `;`) and send it to Claude, or add families by hand in the Studio's **RSVPs** tab. The **RSVPs** tab then shows who hasn't replied yet.
 
-## 7. RSVP confirmation emails (optional, after the domain is connected)
+## 7. Your own domain — done: arathandruby.com
+How it's connected, in case it ever needs fixing:
+
+- **Namecheap** (where it was bought, and where it renews) → Domain List → **Manage** → **Advanced DNS**: an `A` record for `@` and a `CNAME` for `www`, both with the values Vercel shows.
+- **Vercel → the project → Settings → Domains**: `arathandruby.com` is the main address, `www.arathandruby.com` redirects to it, and the old `vercel.app` address stays on so earlier links keep working.
+- **sanity.io/manage → API → CORS origins**: `https://arathandruby.com` with **Allow credentials**. Without it the editor at `/studio` won't load.
+- **Sanity webhook**: still uses the `vercel.app` address, which works. If that address is ever redirected or removed, change the webhook to `https://arathandruby.com/api/revalidate`.
+- Link previews read the domain from Vercel when the site is built, so after changing domains, redeploy once.
+
+## 8. RSVP confirmation emails (optional)
 1. Sign up at **resend.com** (the free plan covers 100 emails a day).
-2. **Domains → Add domain** → your domain, and add the records it shows where you bought the domain.
+2. **Domains → Add domain** → `arathandruby.com`, and add the records it shows in Namecheap → Advanced DNS.
 3. **API Keys → Create** → copy the key. Keep it private.
-4. In Vercel → Settings → Environment Variables, add `RESEND_API_KEY` (the key) and `RSVP_FROM_EMAIL` (e.g. `rsvp@your-domain.com`), then redeploy.
+4. In Vercel → Settings → Environment Variables, add `RESEND_API_KEY` (the key) and `RSVP_FROM_EMAIL` (e.g. `rsvp@arathandruby.com`), then redeploy.
 
 Guests who leave an email then get a thank-you with every event, the addresses and a calendar file, in the language they used. Replies go to the contact email in Site Settings.
 
@@ -71,7 +80,8 @@ Guests who leave an email then get a thank-you with every event, the addresses a
 | Edit any text or photo | `/studio` → the matching section |
 | See RSVPs + download a spreadsheet | `/studio` → **RSVPs** tab at the top |
 | Guest photos (hide any) | `/studio` → **Guest photos** |
-| Approval / upload code / close uploads | `/studio` → Site Settings → **Guest photos** |
+| Approval / close uploads | `/studio` → Site Settings → **Guest photos** |
+| Upload code | `/studio` → Private → **Photo upload code** |
 
 ### Privacy defaults
 - Search engines are told not to list the site.

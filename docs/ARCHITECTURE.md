@@ -41,17 +41,18 @@ wedding-website/
 | `galleryImage` | image, caption, orientation |
 | `registry` | name, URL, logo |
 | `guest` (private ID: `guest.…`) | full name, household, invited events[], plus-one allowed |
-| `guestPhoto` | image, shared by, caption, hidden, uploadedAt — uploaded from `/photos` |
+| `guestPhoto` (private ID: `guestPhoto.…`) | image, shared by, caption, hidden, uploadedAt — uploaded from `/photos` |
 | `invite` (private ID: `invite.…`) | name, phone, openedAt, sentAt, guest ref (weak) — who was texted from `/dashboard/invites` |
-| `rsvp` (private ID: `rsvp.…`) | guest ref, per-event attending, meal, dietary, song, message, submittedAt |
+| `rsvp` (private ID: `rsvp.…`) | name, family, attending, adults, children, plus ones (+ names), phone, email, song, message, guest ref, submittedAt |
+| `privateSettings` (one document: `settings.private`) | photo upload code |
 
 Because pages are a **section builder**, we can add, remove and reorder sections on any page from Studio without code.
 
 ## RSVP flow
-1. Guest types their name → server action searches `guest` (fuzzy, min 3 chars, rate-limited). Never exposes the full list.
-2. Shows their household and only events they're invited to.
-3. Submit → server action validates (zod) and writes an `rsvp` doc with a server-only Sanity write token.
-4. Confirmation screen + "add to calendar"; optional confirmation email (Resend).
+1. Anyone with the link enters their name, family, head count and plus ones.
+2. Submit → server action validates (zod, honeypot, rate limit) and writes an `rsvp` doc with a server-only Sanity write token.
+3. If the name matches the optional guest list, the reply is linked to that entry (only used for "who hasn't replied").
+4. Thank-you screen with their family name.
 5. We view/export RSVPs in Studio (custom list view + CSV export).
 
 ## Languages

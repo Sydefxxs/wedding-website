@@ -30,6 +30,15 @@ const nextConfig: NextConfig = {
               { key: 'Referrer-Policy', value: 'same-origin' },
             ],
           },
+          {
+            // The address itself is the key, so it must never be passed on to other sites or search engines
+            source: '/plan/:path*',
+            headers: [
+              { key: 'X-Frame-Options', value: 'DENY' },
+              { key: 'Referrer-Policy', value: 'no-referrer' },
+              { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+            ],
+          },
         ],
       }),
   // `npm run dev` prints server action arguments by default; ours contain guests' names and numbers
