@@ -15,7 +15,7 @@ const es = (kind: string) => SPANISH_FIELDS[kind].map(esName).join(', ')
 
 const CONTENT_QUERY = defineQuery(`{
   "settings": *[_id == "siteSettings"][0]{
-    ..., heroImage${IMG}, shareImage${IMG}, introImage${IMG}, registryImage${IMG}
+    ..., heroImage${IMG}, shareImage${IMG}, introImage${IMG}, registryImage${IMG}, thanksImage${IMG}
   },
   "events": *[_type == "event"] | order(start asc){ "id": _id, name, start, end, dayLabel, timeLabel, venue, address, mapUrl, attire, description, ${es('event')}, image${IMG} },
   "story": *[_type == "storyMoment"] | order(order asc){ "id": _id, dateLabel, title, body, ${es('storyMoment')}, image${IMG} },
@@ -24,6 +24,8 @@ const CONTENT_QUERY = defineQuery(`{
   "registry": *[_type == "registryLink"] | order(order asc){ "id": _id, name, url, note, ${es('registryLink')} },
   "gallery": *[_type == "galleryImage" && hidden != true] | order(order asc){ "id": _id, caption, ${es('galleryImage')}, image${IMG} },
   "album": *[_type == "albumPhoto" && hidden != true] | order(order asc){ "id": _id, caption, ${es('albumPhoto')}, image${IMG} },
+  "outfits": *[_type == "outfit" && defined(image.asset)] | order(order asc){ "id": _id, title, note, ${es('outfit')}, image${IMG} },
+  "quiz": *[_type == "quizQuestion"] | order(order asc){ "id": _id, question, answerA, answerB, answerC, right, note, ${es('quizQuestion')} },
   "pages": *[_type == "page" && defined(slug.current)]{ "slug": slug.current, title, eyebrow, ${es('page')}, sections[]{ ..., image${IMG} } }
 }`)
 
@@ -48,6 +50,8 @@ function toImg(i: SanityImg, fallback: Img): Img {
 }
 
 const pick = <T,>(v: T | null | undefined, fb: T): T => (v === null || v === undefined || v === '' ? fb : v)
+/** One item per line in the dashboard → a list */
+const lines = (v?: string | null) => (v ?? '').split('\n').map((l) => l.trim()).filter(Boolean)
 const rotate = <T,>(arr: T[], i: number) => arr[i % arr.length]
 
 /** All site content, in the guest's language. Cached; invalidated by the Sanity webhook (tag "content"). */
@@ -124,6 +128,23 @@ async function loadContent(lang: Lang): Promise<SiteContent> {
       nav: s.nav?.length ? s.nav : P.settings.nav,
       footerNote: pick(s.footerNote, P.settings.footerNote),
       colors: s.colors ?? undefined,
+      banner: (s.bannerOn && s.bannerText) || undefined,
+      homeMode: pick(s.homeMode, P.settings.homeMode),
+      envelope: s.envelopeOff !== true,
+      day: { heading: pick(s.dayHeading, P.settings.day.heading), message: pick(s.dayMessage, P.settings.day.message) },
+      thanks: {
+        heading: pick(s.thanksHeading, P.settings.thanks.heading),
+        message: pick(s.thanksMessage, P.settings.thanks.message),
+        image: toImg(s.thanksImage, toImg(s.heroImage, P.settings.thanks.image)),
+      },
+      wear: {
+        heading: pick(s.wearHeading, P.settings.wear.heading),
+        intro: pick(s.wearIntro, P.settings.wear.intro),
+        yes: s.wearYes ? lines(s.wearYes) : P.settings.wear.yes,
+        no: lines(s.wearNo),
+        colors: s.wearColors || undefined,
+      },
+      quizIntro: pick(s.quizIntro, P.settings.quizIntro),
     },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     events: (d.events ?? []).map((e: any, i: number) => ({
@@ -145,6 +166,10 @@ async function loadContent(lang: Lang): Promise<SiteContent> {
     gallery: (d.gallery ?? []).map((g: any, i: number) => ({ id: g.id, caption: g.caption, ...toImg(g.image, rotate(P.gallery, i)) })),
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     album: (d.album ?? []).filter((g: any) => g.image?.asset).map((g: any) => ({ id: g.id, caption: g.caption, ...toImg(g.image, P.settings.heroImage) })),
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    outfits: (d.outfits ?? []).map((o: any) => ({ id: o.id, title: o.title ?? '', note: o.note ?? undefined, image: toImg(o.image, P.settings.heroImage) })),
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    quiz: (d.quiz ?? []).map((q: any) => ({ id: q.id, question: q.question, answers: [q.answerA, q.answerB, q.answerC], right: Math.max(0, ['a', 'b', 'c'].indexOf(q.right)), note: q.note ?? undefined })),
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     pages: (d.pages ?? []).map((pg: any) => ({
       ...pg,

@@ -13,6 +13,8 @@ export const structure: StructureResolver = (S) =>
       S.documentTypeListItem('albumPhoto').title('Wedding album'),
       S.documentTypeListItem('registryLink').title('Registry'),
       S.documentTypeListItem('faq').title('FAQ'),
+      S.documentTypeListItem('outfit').title('What to wear photos'),
+      S.documentTypeListItem('quizQuestion').title('Quiz'),
       S.documentTypeListItem('guestPhoto').title('Guest photos'),
       S.documentTypeListItem('page').title('Custom pages'),
       S.divider(),

@@ -10,8 +10,10 @@ import { cn } from '@/lib/utils'
 import { Monogram } from '@/components/ui/Monogram'
 import { getLenis } from '@/components/motion/SmoothScroll'
 
-export function Nav({ links, a, b, dateLabel }: { links: NavLink[]; a: string; b: string; dateLabel: string }) {
+export function Nav({ links, a, b, dateLabel, banner, rsvpOpen }: { links: NavLink[]; a: string; b: string; dateLabel: string; banner?: string; rsvpOpen: boolean }) {
   const t = useT()
+  // On the wedding day and after, the gold button is for photos instead of RSVPs
+  const action = rsvpOpen ? { href: '/rsvp', label: t('RSVP') } : { href: '/photos', label: t('Photos') }
   const lang = useLang()
   const pathname = usePathname()
   const isHome = pathname === '/' || pathname === '/es'
@@ -68,6 +70,9 @@ export function Nav({ links, a, b, dateLabel }: { links: NavLink[]; a: string; b
           tone,
         )}
       >
+        {banner && (
+          <p role="status" className={cn('bg-primary px-5 py-2 text-center text-[0.95rem] leading-snug text-primary-ink', overHero ? '-mt-5 mb-5' : '-mt-3 mb-3')}>{banner}</p>
+        )}
         <div className="container-x flex items-center justify-between gap-6">
           <SiteLink href="/" className="flex items-center gap-3" aria-label={t('Home')}>
             <Monogram a={a} b={b} dark={overHero} className="w-11 text-[2.6rem]" />
@@ -97,10 +102,10 @@ export function Nav({ links, a, b, dateLabel }: { links: NavLink[]; a: string; b
               <span className="link-draw">{other === 'es' ? 'Español' : 'English'}</span>
             </Link>
             <SiteLink
-              href="/rsvp"
+              href={action.href}
               className="eyebrow inline-flex h-10 items-center rounded-full bg-primary px-5 text-[0.72rem] text-primary-ink transition-colors duration-500 hover:bg-primary-hover"
             >
-              {t('RSVP')}
+              {action.label}
             </SiteLink>
             <button
               ref={menuBtn}
@@ -131,7 +136,7 @@ export function Nav({ links, a, b, dateLabel }: { links: NavLink[]; a: string; b
       >
         <nav aria-label={t('Menu')}>
           <ul className="space-y-1">
-            {[{ label: t('Home'), href: '/' }, ...links, { label: t('RSVP'), href: '/rsvp' }].map((l, i) => (
+            {[{ label: t('Home'), href: '/' }, ...links, ...(rsvpOpen ? [action] : [])].map((l, i) => (
               <li key={l.href} className="overflow-hidden">
                 <SiteLink
                   href={l.href}

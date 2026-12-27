@@ -4,7 +4,7 @@ import { translate, type Lang } from '.'
 import { withSpanishWording } from './fields'
 
 /** Things that look like text but must never be translated. */
-const KEEP = new Set(['id', 'src', 'href', 'url', 'mapUrl', 'slug', 'group', '_type', '_key', 'date', 'start', 'end', 'rsvpDeadline', 'partnerOne', 'partnerTwo', 'lastName', 'hashtag', 'contactEmail', 'address', 'venue', 'blurDataURL', 'colors'])
+const KEEP = new Set(['id', 'src', 'href', 'url', 'mapUrl', 'slug', 'group', '_type', '_key', 'date', 'start', 'end', 'rsvpDeadline', 'partnerOne', 'partnerTwo', 'lastName', 'hashtag', 'contactEmail', 'address', 'venue', 'blurDataURL', 'colors', 'homeMode'])
 
 /** Translates every text we already have Spanish for (the starter wording) and leaves the rest alone. */
 function translateDeep<T>(lang: Lang, v: T): T {
@@ -36,6 +36,8 @@ export function spanishRecords(d: any) {
   each('registry', 'registryLink')
   each('gallery', 'galleryImage')
   each('album', 'albumPhoto')
+  each('outfits', 'outfit')
+  each('quiz', 'quizQuestion')
   each('pages', 'page')
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   d.settings.nav = d.settings.nav?.map((n: any) => withSpanishWording('navLink', n))
