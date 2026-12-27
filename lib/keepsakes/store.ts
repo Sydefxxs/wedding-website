@@ -9,7 +9,7 @@ import { newKey, seal, unseal } from './seal'
 /** Reads and writes for guests. What only the couple may see is in lib/dashboard/keepsakes.ts. */
 
 type Part = { _key: string; n: number; asset: { _type: 'reference'; _ref: string } }
-export type MediaDoc = { _id: string; kind: MediaKind; type: string; size: number; key: string; poster?: string; parts?: Part[] }
+export type MediaDoc = { _id: string; _rev: string; kind: MediaKind; type: string; size: number; key: string; poster?: string; parts?: Part[] }
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/
 /** The part of the ID that may appear in web addresses → the record's real ID. */
@@ -42,22 +42,31 @@ export async function startMedia(m: NewMedia) {
   return shortId(_id)
 }
 
-const MEDIA = `{ _id, kind, type, size, key, poster, parts[]{ _key, n, asset } }`
+const MEDIA = `{ _id, _rev, kind, type, size, key, poster, parts[]{ _key, n, asset } }`
 const uploading = (id: string) => writeClient.fetch<MediaDoc | null>(`*[_id == $id && state == "uploading"][0]${MEDIA}`, { id })
 
-/** Sending the same piece twice is fine, so the browser can retry after a dropped connection. */
+/**
+ * Sending the same piece twice is fine, so the browser can retry after a dropped connection. The second one isn't
+ * stored: each piece is kept once, or resending could fill the storage past the limit that isFull() counts.
+ */
 export async function savePart(short: string, n: number, bytes: Uint8Array) {
   const id = keepsakeId(short)
   const doc = id && (await uploading(id))
   if (!doc || !Number.isInteger(n) || n < 0 || n >= partCount(doc.size) || bytes.length !== partSize(doc.size, n)) return false
+  if (doc.parts?.some((p) => p.n === n)) return true
   const asset = await writeClient.assets.upload('file', seal(bytes, doc.key, doc._id, n), { filename: 'keepsake.bin', contentType: 'application/octet-stream' })
-  const _key = `p${n}`
-  await writeClient
-    .patch(doc._id)
-    .setIfMissing({ parts: [] })
-    .unset([`parts[_key=="${_key}"]`])
-    .append('parts', [{ _key, n, asset: { _type: 'reference', _ref: asset._id } }])
-    .commit()
+  try {
+    await writeClient
+      .patch(doc._id)
+      .ifRevisionId(doc._rev) // fails if another copy of this piece got in first, or the record was deleted
+      .setIfMissing({ parts: [] })
+      .append('parts', [{ _key: `p${n}`, n, asset: { _type: 'reference', _ref: asset._id } }])
+      .commit()
+  } catch (err) {
+    // The answer may have been lost after the save worked: a file that's in use can't be deleted, so this is safe
+    await writeClient.delete(asset._id).catch(() => {})
+    throw err
+  }
   return true
 }
 

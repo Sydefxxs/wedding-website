@@ -145,7 +145,7 @@ export async function deleteEntry(kind: Kind, id: string): Promise<SaveResult> {
       if (kind === 'guest') tx.patch(l._id, (p) => p.unset(['guest']))
     }
     const all = await withDraft([id], kind)
-    const assets = kind === 'galleryImage' ? await assetsOf(all) : []
+    const assets = kind === 'galleryImage' || kind === 'albumPhoto' ? await assetsOf(all) : []
     for (const x of all) tx.delete(x)
     await tx.commit()
     const left = await deleteUnused(assets)
@@ -252,9 +252,9 @@ export async function setGuestPhotos(ids: string[], what: 'show' | 'hide' | 'del
   return change(async () => {
     if (!Array.isArray(ids) || !ids.length || ids.length > 200 || !ids.every(isId)) return { ok: false, error: FAILED }
     const all = await withDraft(ids, 'guestPhoto')
-    // The same picture may have been added to the couple's own Gallery page: it has to leave there too
+    // The same picture may have been added to the couple's own Gallery or Wedding Album page: it has to leave there too
     const assets = await assetsOf(all)
-    const twins = what === 'hide' || what === 'delete' ? await writeClient.fetch<string[]>(`*[_type == "galleryImage" && image.asset._ref in $assets]._id`, { assets }, { perspective: 'raw' }) : []
+    const twins = what === 'hide' || what === 'delete' ? await writeClient.fetch<string[]>(`*[_type in ["galleryImage", "albumPhoto"] && image.asset._ref in $assets]._id`, { assets }, { perspective: 'raw' }) : []
     let left = 0
 
     if (what === 'show' || what === 'hide') {
