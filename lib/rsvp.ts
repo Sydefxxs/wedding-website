@@ -21,7 +21,7 @@ export type RsvpInput = {
   website?: string
 }
 
-export type RsvpResult = { ok: true; demo?: boolean } | { ok: false; error: string }
+export type RsvpResult = { ok: true; demo?: boolean; /** a confirmation email is on its way */ emailed?: boolean } | { ok: false; error: string }
 
 /** "Maria Lopez" → "The Lopez Family" */
 export function familyFromName(name: string, lang: Lang = 'en') {

@@ -207,6 +207,24 @@ const interfaceText: Record<string, string> = {
   'Photo uploads are closed right now.': 'Por ahora no se pueden subir fotos.',
   'That upload code doesn’t match — check the card on your table.': 'Ese código no coincide. Revisa la tarjeta de tu mesa.',
   'Something went wrong uploading that photo — please try again.': 'Algo salió mal al subir esa foto. Inténtalo de nuevo.',
+
+  // Password page, confirmation email, table cards, no signal
+  'We sent a copy to {email}.': 'Te enviamos una copia a {email}.',
+  'Your reply': 'Tu respuesta',
+  'Plus ones': 'Acompañantes',
+  'Plans changed? Send it again before {date} and we’ll use your latest answer.': '¿Cambio de planes? Envíala otra vez antes del {date} y usaremos tu última respuesta.',
+  'Open the wedding website': 'Abrir la página de la boda',
+  'We got your RSVP! {couple}, {date}': '¡Recibimos tu confirmación! {couple}, {date}',
+  'We got your reply. {couple}': 'Recibimos tu respuesta. {couple}',
+  'Password': 'Contraseña',
+  'Come in': 'Entrar',
+  'Type the password from your invitation to come in.': 'Escribe la contraseña de tu invitación para entrar.',
+  'That isn’t the password. Check your invitation and try again.': 'Esa no es la contraseña. Revisa tu invitación e inténtalo de nuevo.',
+  'Point your camera at the code and add the photos you take tonight.': 'Apunta tu cámara al código y sube las fotos que tomes esta noche.',
+  'What’s next?': '¿Qué sigue?',
+  'Point your camera at the code for tonight’s schedule and directions.': 'Apunta tu cámara al código para ver el horario y cómo llegar.',
+  'Photo code': 'Código para fotos',
+  'No signal right now. This is the last version saved on your phone.': 'No hay señal en este momento. Esta es la última versión guardada en tu teléfono.',
 }
 
 /** The wording the site came with (content/placeholder.ts). Once the couple changes a text, they write its Spanish in the dashboard. */

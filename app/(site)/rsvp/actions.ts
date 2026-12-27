@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { isSanityConfigured } from '@/sanity/env'
 import { writeClient } from '@/sanity/lib/write-client'
 import { getContent } from '@/lib/content'
+import { sendRsvpEmail } from '@/lib/rsvp-email'
 import { tr } from '@/lib/i18n'
 import { privateId } from '@/lib/private-ids'
 import { partySize, type RsvpInput, type RsvpResult } from '@/lib/rsvp'
@@ -55,7 +56,7 @@ export async function submitRsvp(input: RsvpInput): Promise<RsvpResult> {
   if (d.website) return { ok: true } // bot filled the hidden field; pretend it worked
   if (await limited()) return { ok: false, error: t('Too many tries — please wait a few minutes.') }
 
-  const { settings } = await getContent(d.lang)
+  const { settings, events } = await getContent(d.lang)
   if (new Date() > new Date(settings.rsvpDeadline)) {
     return { ok: false, error: `${t('RSVPs closed on {date} — please reach out to us directly.', { date: settings.rsvpDeadlineLabel })}${settings.contactEmail ? ` ${settings.contactEmail}` : ''}` }
   }
@@ -98,5 +99,7 @@ export async function submitRsvp(input: RsvpInput): Promise<RsvpResult> {
     lang: d.lang ?? 'en',
     submittedAt: new Date().toISOString(),
   })
-  return { ok: true }
+  // The reply is saved by now, so a problem with the email never looks like a failed RSVP
+  const emailed = d.email ? await sendRsvpEmail({ ...d, email: d.email, lang: d.lang ?? 'en' }, settings, events) : false
+  return { ok: true, emailed }
 }

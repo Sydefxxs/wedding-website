@@ -17,17 +17,20 @@ export function googleCalendarUrl(e: { name: string; start: string; end?: string
   return `https://calendar.google.com/calendar/render?${p.toString()}`
 }
 
-export function icsDataUrl(e: { id: string; name: string; start: string; end?: string; venue: string; address: string; description: string }, couple: string) {
-  const end = e.end ?? new Date(new Date(e.start).getTime() + 2 * 3600_000).toISOString()
+type CalendarEvent = { id: string; name: string; start: string; end?: string; venue: string; address: string; description: string }
+
+/** A calendar file with one or more events, for Apple Calendar and Outlook. */
+export function icsText(events: CalendarEvent[], couple: string) {
   const esc = (s: string) => s.replace(/([,;\\])/g, '\\$1').replace(/\n/g, '\\n')
-  const ics = [
-    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//wedding//EN', 'BEGIN:VEVENT',
-    `UID:${e.id}@wedding`, `DTSTAMP:${icsDate(e.start)}`, `DTSTART:${icsDate(e.start)}`, `DTEND:${icsDate(end)}`,
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//wedding//EN', ...events.flatMap((e) => [
+    'BEGIN:VEVENT',
+    `UID:${e.id}@wedding`, `DTSTAMP:${icsDate(e.start)}`, `DTSTART:${icsDate(e.start)}`, `DTEND:${icsDate(e.end ?? new Date(new Date(e.start).getTime() + 2 * 3600_000).toISOString())}`,
     `SUMMARY:${esc(`${couple} — ${e.name}`)}`, `LOCATION:${esc(`${e.venue}, ${e.address}`)}`, `DESCRIPTION:${esc(e.description)}`,
-    'END:VEVENT', 'END:VCALENDAR',
-  ].join('\r\n')
-  return `data:text/calendar;charset=utf-8,${encodeURIComponent(ics)}`
+    'END:VEVENT',
+  ]), 'END:VCALENDAR'].join('\r\n')
 }
+
+export const icsDataUrl = (e: CalendarEvent, couple: string) => `data:text/calendar;charset=utf-8,${encodeURIComponent(icsText([e], couple))}`
 
 /** Directions links — open the Google Maps / Apple Maps app on phones, the website elsewhere. */
 export function googleMapsUrl(e: { venue: string; address: string; mapUrl?: string }) {

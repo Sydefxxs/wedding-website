@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { ArrowSquareOut, EnvelopeSimple, House, Images, ListChecks, Palette, PencilSimple, SignOut, UsersThree } from '@phosphor-icons/react'
+import { ArrowSquareOut, EnvelopeSimple, House, Images, ListChecks, LockSimple, Palette, PencilSimple, QrCode, SignOut, UsersThree } from '@phosphor-icons/react'
 import { logout } from '@/app/dashboard/actions'
 import { cn } from '@/lib/utils'
 
@@ -15,6 +15,8 @@ const LINKS = [
   { href: '/dashboard/guests', label: 'Guest list', Icon: UsersThree },
   { href: '/dashboard/rsvps', label: 'RSVPs', Icon: ListChecks },
   { href: '/dashboard/invites', label: 'Invites', Icon: EnvelopeSimple },
+  { href: '/dashboard/cards', label: 'Table cards', Icon: QrCode },
+  { href: '/dashboard/password', label: 'Site password', Icon: LockSimple },
 ]
 
 export function Shell({ children }: { children: React.ReactNode }) {

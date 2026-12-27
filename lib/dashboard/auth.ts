@@ -12,6 +12,9 @@ const password = () => process.env.DASHBOARD_PASSWORD ?? ''
 /** The dashboard stays locked until a long enough password is set on the server. */
 export const isDashboardReady = () => password().length >= MIN_PASSWORD
 
+/** So the guests' site password can never be the one that opens the dashboard. */
+export const isDashboardPassword = (typed: string) => passwordMatches(typed, password())
+
 // Mixing in the write token means a stolen cookie can't be used to guess the password,
 // and changing either one signs everybody out.
 const signingKey = () => `${password()}\0${process.env.SANITY_API_WRITE_TOKEN ?? ''}`
