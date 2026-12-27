@@ -44,6 +44,7 @@ wedding-website/
 | `guestPhoto` (private ID: `guestPhoto.…`) | image, shared by, caption, hidden, uploadedAt — uploaded from `/photos` |
 | `rsvp` (private ID: `rsvp.…`) | name, family, attending, adults, children, plus ones (+ names), phone, email, song, message, guest ref, submittedAt |
 | `privateSettings` (one document: `settings.private`) | photo upload code |
+| `invite` (private ID: `invite.…`) | name, phone, openedAt, sentAt, guest ref (weak) — who was texted from `/dashboard/invites` |
 
 Because pages are a **section builder**, we can add, remove and reorder sections on any page from Studio without code.
 

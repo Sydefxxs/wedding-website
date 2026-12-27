@@ -41,6 +41,8 @@ const nextConfig: NextConfig = {
           },
         ],
       }),
+  // `npm run dev` prints server action arguments by default; ours contain guests' names and numbers
+  logging: { serverFunctions: false },
   env: { NEXT_PUBLIC_BASE_PATH: pagesBase ?? '' },
   // The link-preview image reads our photo + fonts from disk; make sure hosts bundle them with that route
   outputFileTracingIncludes: {
