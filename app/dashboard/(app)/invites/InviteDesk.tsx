@@ -4,7 +4,7 @@ import { useMemo, useState, useTransition } from 'react'
 import { ChatCircleText, Check, Copy, X } from '@phosphor-icons/react'
 import { inputClass, PageTitle, Panel, smallButton } from '@/components/dashboard/ui'
 import { Button, buttonClass } from '@/components/ui/Button'
-import { fillInvite, INVITE_MESSAGE_MAX, smsHref, type InvitePerson, type InviteStatus } from '@/lib/invites'
+import { fillInvite, INVITE_MESSAGE_MAX, smsHref, type InvitePerson, type InviteStep } from '@/lib/invites'
 import { formatPhone, toE164, type PhoneCountry } from '@/lib/phone'
 import { cn } from '@/lib/utils'
 import { recordInvite, saveInviteMessage } from './actions'
@@ -32,10 +32,10 @@ export function InviteDesk({ people, template, details }: { people: InvitePerson
   const target: Target | null = phone ? { phone, name: name.trim() || known?.name || '', guestId: known?.guestId } : null
   const messageFor = (n: string) => fillInvite(template, { ...details, name: n })
 
-  const record = (t: Target, status: InviteStatus, done?: string) => {
+  const record = (t: Target, step: InviteStep, done?: string) => {
     setNotice(null)
     start(async () => {
-      const r = await recordInvite({ ...t, status }).catch(() => ({ ok: false as const, error: 'We couldn’t save that. Please check your connection and try again.' }))
+      const r = await recordInvite({ ...t, step }).catch(() => ({ ok: false as const, error: 'We couldn’t save that. Please check your connection and try again.' }))
       if (!r.ok) setNotice({ text: r.error, error: true })
       else if (done) setNotice({ text: done })
     })
@@ -53,9 +53,7 @@ export function InviteDesk({ people, template, details }: { people: InvitePerson
 
   const answered = (t: Target, sent: boolean) => {
     setAsking(null)
-    // "Not yet" must not erase an invite that was already sent earlier
-    if (!sent && people.find((p) => p.phone === t.phone)?.status === 'sent') return
-    record(t, sent ? 'sent' : 'none', sent ? `Marked as sent to ${t.name || formatPhone(t.phone)}.` : undefined)
+    record(t, sent ? 'sent' : 'cancel', sent ? `Marked as sent to ${t.name || formatPhone(t.phone)}.` : undefined)
     if (sent) {
       setTyped('')
       setName('')
@@ -207,7 +205,7 @@ function SentQuestion({ target, pending, onAnswer }: { target: Target; pending: 
   )
 }
 
-function PersonRow({ person: p, href, pending, onRecord }: { person: InvitePerson; href?: string; pending: boolean; onRecord: (t: Target, s: InviteStatus, done?: string) => void }) {
+function PersonRow({ person: p, href, pending, onRecord }: { person: InvitePerson; href?: string; pending: boolean; onRecord: (t: Target, s: InviteStep, done?: string) => void }) {
   const who = p.name || (p.phone ? formatPhone(p.phone) : 'Unnamed guest')
   const target = p.phone ? { phone: p.phone, name: p.name, guestId: p.guestId } : null
   const state = p.replied ? 'Replied' : p.status === 'sent' ? `Invited ${day(p.at)}` : p.status === 'opened' ? 'Not confirmed as sent' : p.phone ? 'Not invited yet' : 'No phone number'
@@ -223,8 +221,8 @@ function PersonRow({ person: p, href, pending, onRecord }: { person: InvitePerso
       {target && href && (
         <div className="flex flex-wrap items-center gap-3">
           {p.status === 'opened' && <button type="button" disabled={pending} className={smallButton} onClick={() => onRecord(target, 'sent', `Marked as sent to ${who}.`)}>Yes, sent<span className="sr-only"> to {who}</span></button>}
-          {p.status === 'opened' && <button type="button" disabled={pending} className={cn(smallButton, 'text-ink-2')} onClick={() => onRecord(target, 'none')}>Not sent<span className="sr-only"> to {who}</span></button>}
-          {p.status === 'sent' && <button type="button" disabled={pending} className={cn(smallButton, 'text-ink-2')} onClick={() => onRecord(target, 'none', p.guestId ? `${who} is back on your list to invite.` : `${who} was removed from this list.`)}>Undo<span className="sr-only"> invite to {who}</span></button>}
+          {p.status === 'opened' && <button type="button" disabled={pending} className={cn(smallButton, 'text-ink-2')} onClick={() => onRecord(target, 'cancel')}>Not sent<span className="sr-only"> to {who}</span></button>}
+          {p.status === 'sent' && <button type="button" disabled={pending} className={cn(smallButton, 'text-ink-2')} onClick={() => onRecord(target, 'undo', p.guestId ? `${who} is back on your list to invite.` : `${who} was removed from this list.`)}>Undo<span className="sr-only"> invite to {who}</span></button>}
           <a href={href} onClick={() => onRecord(target, 'opened')} className={cn(smallButton, 'text-primary')}>
             <ChatCircleText aria-hidden size={20} weight="light" />
             {p.status === 'none' ? 'Text invite' : 'Text again'}<span className="sr-only"> to {who}</span>

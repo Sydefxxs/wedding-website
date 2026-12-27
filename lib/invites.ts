@@ -3,6 +3,10 @@
 /** "opened": Messages was opened with the invite, but nobody has confirmed that it was sent. */
 export type InviteStatus = 'none' | 'opened' | 'sent'
 
+/** What the owner did. "cancel" (opened it but didn't send) never erases an invite that was sent; "undo" does. */
+export const INVITE_STEPS = ['opened', 'sent', 'cancel', 'undo'] as const
+export type InviteStep = (typeof INVITE_STEPS)[number]
+
 export type InvitePerson = {
   key: string
   name: string

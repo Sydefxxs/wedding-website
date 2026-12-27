@@ -4,7 +4,7 @@ import { refresh, updateTag } from 'next/cache'
 import { z } from 'zod'
 import { requireOwner } from '@/lib/dashboard/auth'
 import { inviteId } from '@/lib/dashboard/invites'
-import { INVITE_MESSAGE_MAX } from '@/lib/invites'
+import { INVITE_MESSAGE_MAX, INVITE_STEPS } from '@/lib/invites'
 import { toE164 } from '@/lib/phone'
 import { isSanityConfigured } from '@/sanity/env'
 import { writeClient } from '@/sanity/lib/write-client'
@@ -17,7 +17,7 @@ const Invite = z.object({
   phone: z.string().max(20).refine((p) => toE164(p) === p),
   name: z.string().trim().max(120),
   guestId: z.string().max(128).regex(/^guest\.[\w.-]+$/).optional(),
-  status: z.enum(['opened', 'sent', 'none']),
+  step: z.enum(INVITE_STEPS),
 })
 
 /** Remembers who was invited. It never sends anything: the text goes out from the owner's own phone. */
@@ -26,11 +26,13 @@ export async function recordInvite(input: z.input<typeof Invite>): Promise<Actio
   const parsed = Invite.safeParse(input)
   if (!parsed.success) return { ok: false, error: 'That doesn’t look like a full phone number.' }
   if (!isSanityConfigured) return NOT_CONNECTED
-  const { phone, name, guestId, status } = parsed.data
+  const { phone, name, guestId, step } = parsed.data
   const _id = inviteId(phone)
 
   try {
-    if (status === 'none') await writeClient.delete(_id)
+    if (step === 'undo') await writeClient.delete(_id)
+    // Checked in the database: someone may have just marked it as sent on another phone
+    else if (step === 'cancel') await writeClient.delete({ query: `*[_id == $id && !defined(sentAt)]`, params: { id: _id } })
     else {
       const now = new Date().toISOString()
       await writeClient
@@ -38,7 +40,7 @@ export async function recordInvite(input: z.input<typeof Invite>): Promise<Actio
         .createIfNotExists({ _id, _type: 'invite', phone })
         .patch(_id, (p) =>
           p.set({
-            [status === 'sent' ? 'sentAt' : 'openedAt']: now,
+            [step === 'sent' ? 'sentAt' : 'openedAt']: now,
             ...(name ? { name } : {}),
             ...(guestId ? { guest: { _type: 'reference', _ref: guestId, _weak: true } } : {}),
           }),
