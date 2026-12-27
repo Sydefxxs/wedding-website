@@ -46,7 +46,12 @@ async function movePublicRecords() {
       relinked++
     }
   }
-  if (moved.size) await tx.commit()
+  if (moved.size) {
+    // Sanity's own message can contain an ID, and so a family name
+    await tx.commit().catch(() => {
+      throw new Error('Moving the records failed and nothing was changed. A private ID may already be taken.')
+    })
+  }
   console.log(`Moved ${moved.size} records to private IDs${relinked ? `, relinked ${relinked}` : ''}.`)
 }
 
@@ -86,6 +91,7 @@ async function main() {
 }
 
 main().catch((err) => {
-  console.error(`✗ ${err instanceof Error ? err.message : err}`)
+  // Errors from Sanity carry a response and may name a record, so only print our own messages
+  console.error(`✗ ${err instanceof Error && !('response' in err) ? err.message : `Sanity refused the request (status ${err?.statusCode ?? 'unknown'}).`}`)
   process.exit(1)
 })

@@ -49,6 +49,39 @@ function parseCsv(text: string) {
   return rows
 }
 
+type Family = { _id: string; household: string; members?: string[] }
+
+/** Gives every row the ID of the family it already is in Sanity, or a new private ID. Several families may share a name. */
+function matchFamilies<Row extends { household: string; members: string[] }>(rows: Row[], existing: Family[]) {
+  const found = new Map<Row, string>()
+  const free = new Set(existing)
+  const sameName = (a: { household: string }, b: { household: string }) => norm(a.household) === norm(b.household)
+  const people = (f: { members?: string[] }) => (f.members ?? []).map(norm).sort()
+  const rules: ((row: Row, family: Family) => boolean)[] = [
+    (r, f) => sameName(r, f) && people(f).some((m) => people(r).includes(m)),
+    (r, f) => people(r).join('|') === people(f).join('|'), // the invitation was renamed
+    (r, f) => sameName(r, f) && [rows, existing].every((list) => list.filter((x) => sameName(x, r)).length === 1), // the people changed
+  ]
+  for (const rule of rules)
+    for (const row of rows) {
+      const family = found.has(row) ? undefined : [...free].find((f) => rule(row, f))
+      if (!family) continue
+      found.set(row, family._id)
+      free.delete(family)
+    }
+
+  const taken = new Set(existing.map((f) => f._id))
+  return rows.map((row) => {
+    let _id = found.get(row)
+    if (!_id) {
+      const options = [slug(row.household), `${slug(row.household)}-${slug(row.members[0])}`].map((key) => privateId('guest', key))
+      _id = options.find((id) => !taken.has(id)) ?? privateId('guest')
+      taken.add(_id)
+    }
+    return { ...row, _id }
+  })
+}
+
 async function main() {
   const [header, ...lines] = parseCsv(await readFile(file, 'utf8'))
   const col = (name: string) => header.findIndex((h) => h.trim().toLowerCase() === name)
@@ -58,12 +91,8 @@ async function main() {
   const client = projectId ? createClient({ projectId, dataset: process.env.NEXT_PUBLIC_SANITY_DATASET || 'production', apiVersion: '2026-10-01', token, useCdn: false }) : null
   const eventIds: string[] = client ? await client.fetch(`*[_type == "event"]._id`) : []
 
-  // Two families can share a name ("The Garza Family"): those IDs also get the first person's name
-  const households = lines.map((cells) => slug(cells[hi] ?? ''))
-  const ids = new Set<string>()
-
   const seen = new Map<string, string>()
-  const docs = lines.map((cells, n) => {
+  const rows = lines.map((cells, n) => {
     const household = cells[hi]?.trim()
     const members = (cells[mi] ?? '').split(';').map((m) => m.trim()).filter(Boolean)
     const wanted = ei >= 0 ? (cells[ei] ?? '').split(';').map((e) => e.trim()).filter(Boolean) : []
@@ -80,14 +109,7 @@ async function main() {
       }
       return true
     })
-    const base = slug(household)
-    const shared = households.filter((h) => h === base).length > 1
-    const _id = privateId('guest', shared ? `${base}-${slug(members[0])}` : base)
-    if (ids.has(_id)) throw new Error(`Row ${n + 2}: "${household}" with "${members[0]}" is in the file twice`)
-    ids.add(_id)
     return {
-      _id,
-      _type: 'guest',
       household,
       members,
       searchNames: members.map(norm),
@@ -95,14 +117,20 @@ async function main() {
     }
   })
 
-  console.log(`${docs.length} invitations, ${docs.reduce((a, d) => a + d.members.length, 0)} guests`)
+  const existing = client && token ? await client.fetch<Family[]>(`*[_type == "guest"]{ _id, household, members }`) : []
+  const docs = matchFamilies(rows, existing)
+  const updates = docs.filter((d) => existing.some((e) => e._id === d._id)).length
+
+  console.log(`${docs.length} invitations, ${docs.reduce((a, d) => a + d.members.length, 0)} guests (${docs.length - updates} new, ${updates} already on the list)`)
+  if (client && !token) console.warn('⚠ No SANITY_API_WRITE_TOKEN, so families already on the list can’t be recognized in this preview')
   docs.slice(0, 5).forEach((d) => console.log(` • ${d.household}: ${d.members.join(', ')} → ${d.events.length} events`))
   if (docs.length > 5) console.log(` • …and ${docs.length - 5} more`)
 
   if (!COMMIT) return console.log('\nPreview only. Re-run with --commit to write to Sanity.')
   if (!client || !token) throw new Error('Missing Sanity project ID / write token in .env.local')
   const tx = client.transaction()
-  docs.forEach((d) => tx.createOrReplace(d))
+  // Patch rather than replace: a re-import must keep phone numbers, invite status and anything else added later
+  for (const { _id, ...fields } of docs) tx.createIfNotExists({ _id, _type: 'guest' }).patch(_id, (p) => p.set(fields))
   await tx.commit()
   console.log('✓ Guest list imported.')
 }
