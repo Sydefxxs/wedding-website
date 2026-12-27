@@ -73,7 +73,7 @@ async function deleteUnused(assets: string[]) {
 }
 
 // Pages already in the site's code, which an extra page would never be able to replace
-const TAKEN = ['story', 'schedule', 'party', 'gallery', 'photos', 'registry', 'faq', 'rsvp', 'dashboard', 'studio', 'api', 'icon', 'opengraph-image', 'es', 'today', 'thank-you', 'what-to-wear', 'quiz', 'enter', 'media', 'guestbook', 'album']
+const TAKEN = ['story', 'schedule', 'party', 'gallery', 'photos', 'registry', 'faq', 'rsvp', 'dashboard', 'studio', 'api', 'icon', 'opengraph-image', 'es', 'today', 'thank-you', 'what-to-wear', 'quiz', 'enter', 'plan', 'media', 'guestbook', 'album']
 
 /* ── Site content, guest list and replies ── */
 

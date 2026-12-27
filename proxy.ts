@@ -9,10 +9,13 @@ const OPEN = new Set(['dashboard', 'studio', 'enter', 'sw.js'])
 // so the files are open to anyone who knows a file's exact name (as the photos on Sanity's CDN are too).
 const PHOTO_FILE = /^\/(photos|placeholders)\/[^/]+\.\w+$/
 
+// The day plan for family and vendors, who may not have the site password. The long secret key in the link is its lock.
+const SHARED_PLAN = /^\/plan\/[\w-]{20,}$/
+
 /** Asks for the couple's site password, when they've turned one on, before any page, photo or form is answered. */
 export async function proxy(req: NextRequest) {
   const { pathname, search } = req.nextUrl
-  if (OPEN.has(pathname.split('/')[1]) || pathname === '/api/revalidate' || PHOTO_FILE.test(pathname)) return NextResponse.next()
+  if (OPEN.has(pathname.split('/')[1]) || pathname === '/api/revalidate' || PHOTO_FILE.test(pathname) || (SHARED_PLAN.test(pathname) && ['GET', 'HEAD'].includes(req.method))) return NextResponse.next()
 
   const { on, password } = await getSitePassword()
   if (!on || sameText(req.cookies.get(SITE_COOKIE)?.value ?? '', passValue(password))) return NextResponse.next()

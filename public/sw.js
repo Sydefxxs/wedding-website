@@ -2,13 +2,13 @@
  * Keeps the pages guests need on the day working with a weak signal or none.
  * Pages: always try the network first, so times and news stay fresh. After 4 seconds, show the saved copy.
  * Site files (scripts, styles, fonts): their names change with every update, so a saved one is always right.
- * Never touched: the dashboard, the studio, the password page, and anything that sends data.
+ * Never touched: the dashboard, the studio, the password page, the shared day plan, and anything that sends data.
  */
 const PAGES = 'pages-v1'
 const FILES = 'files-v1'
 const BASE = new URL(self.registration.scope).pathname.replace(/\/$/, '')
 const KEEP = ['/', '/today', '/schedule', '/faq', '/es', '/es/today', '/es/schedule', '/es/faq']
-const SKIP = /^\/(dashboard|studio|api|enter)(\/|$)/
+const SKIP = /^\/(dashboard|studio|api|enter|plan)(\/|$)/
 const WAIT_MS = 4000
 const MAX_FILES = 250
 const MAX_PAGES = 40
