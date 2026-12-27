@@ -21,6 +21,7 @@ const CHECKS: [ColorKey, ColorKey, string][] = [
   ['softText', 'background', 'Soft text is hard to read on the page background.'],
   ['softText', 'sections', 'Soft text is hard to read on the alternate sections.'],
   ['gold', 'background', 'The main color is hard to read on the page background.'],
+  ['goldLight', 'background', 'The light gold is hard to read on the page background.'],
   ['goldLight', 'darkest', 'The light gold is hard to read on the darkest areas.'],
   ['text', 'darkest', 'Main text is hard to read on the darkest areas.'],
   ['buttonText', 'gold', 'Button text is hard to read on the buttons.'],
