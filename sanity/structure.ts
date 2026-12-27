@@ -10,6 +10,7 @@ export const structure: StructureResolver = (S) =>
       S.documentTypeListItem('storyMoment').title('Our Story'),
       S.documentTypeListItem('person').title('Wedding Party'),
       S.documentTypeListItem('galleryImage').title('Gallery'),
+      S.documentTypeListItem('albumPhoto').title('Wedding album'),
       S.documentTypeListItem('registryLink').title('Registry'),
       S.documentTypeListItem('faq').title('FAQ'),
       S.documentTypeListItem('guestPhoto').title('Guest photos'),

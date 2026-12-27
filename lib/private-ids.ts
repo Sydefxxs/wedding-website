@@ -4,7 +4,7 @@
  * Everything personal must be created with an ID from this file.
  * https://www.sanity.io/docs/content-lake/ids
  */
-export const PRIVATE_TYPES = ['rsvp', 'guest'] as const
+export const PRIVATE_TYPES = ['rsvp', 'guest', 'keepsake'] as const
 export type PrivateType = (typeof PRIVATE_TYPES)[number]
 
 /** privateId('rsvp') → "rsvp.<random>" · privateId('guest', 'the-lopez-family') → "guest.the-lopez-family" */

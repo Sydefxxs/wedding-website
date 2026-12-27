@@ -28,6 +28,20 @@ export type RsvpCopy = {
 
 import type { SiteColors } from './colors'
 
+/** Guest book, time capsule, video clips and the photographer's album. "Closed" stops new ones; what's there stays. */
+export type KeepsakeCopy = {
+  guestbookHeading: string
+  guestbookIntro: string
+  guestbookClosed: boolean
+  capsuleHeading: string
+  capsuleIntro: string
+  capsuleClosed: boolean
+  clipsClosed: boolean
+  albumHeading: string
+  albumIntro: string
+  albumCredit?: string
+}
+
 export type SiteSettings = {
   partnerOne: string
   partnerTwo: string
@@ -46,6 +60,7 @@ export type SiteSettings = {
   rsvpDeadline: string
   rsvpDeadlineLabel: string
   rsvp: RsvpCopy
+  keepsakes: KeepsakeCopy
   hashtag?: string
   contactEmail?: string
   nav: NavLink[]
@@ -95,5 +110,7 @@ export type SiteContent = {
   faqs: Faq[]
   registry: { heading: string; body: string; image: Img; links: Registry[] }
   gallery: GalleryImage[]
+  /** the photographer's wedding photos */
+  album: GalleryImage[]
   pages: CustomPage[]
 }

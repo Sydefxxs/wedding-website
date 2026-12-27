@@ -7,7 +7,7 @@ export async function POST(req: NextRequest) {
   try {
     const { isValidSignature, body } = await parseBody<{ _type?: string }>(req, process.env.SANITY_REVALIDATE_SECRET, true)
     if (!isValidSignature) return NextResponse.json({ message: 'Invalid signature' }, { status: 401 })
-    if (body?._type && ['rsvp', 'guest', 'dashboardLogin'].includes(body._type)) return NextResponse.json({ skipped: true })
+    if (body?._type && ['rsvp', 'guest', 'dashboardLogin', 'keepsake'].includes(body._type)) return NextResponse.json({ skipped: true })
     revalidateTag('content', 'max')
     return NextResponse.json({ revalidated: true, type: body?._type })
   } catch (err) {
