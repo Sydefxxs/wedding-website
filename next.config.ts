@@ -17,6 +17,21 @@ const nextConfig: NextConfig = {
     // Guest photo uploads (already shrunk in the browser) — one photo per request
     serverActions: { bodySizeLimit: '10mb' },
   },
+  // The dashboard can't be shown inside another website (static export has no headers)
+  ...(isPages
+    ? {}
+    : {
+        headers: async () => [
+          {
+            source: '/dashboard/:path*',
+            headers: [
+              { key: 'X-Frame-Options', value: 'DENY' },
+              { key: 'Content-Security-Policy', value: "frame-ancestors 'none'" },
+              { key: 'Referrer-Policy', value: 'same-origin' },
+            ],
+          },
+        ],
+      }),
   env: { NEXT_PUBLIC_BASE_PATH: pagesBase ?? '' },
   // The link-preview image reads our photo + fonts from disk; make sure hosts bundle them with that route
   outputFileTracingIncludes: {

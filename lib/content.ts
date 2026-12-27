@@ -16,7 +16,7 @@ const CONTENT_QUERY = defineQuery(`{
   "people": *[_type == "person"] | order(order asc){ "id": _id, name, role, note, "group": coalesce(group, "padrinos"), image${IMG} },
   "faqs": *[_type == "faq"] | order(order asc){ "id": _id, question, answer },
   "registry": *[_type == "registryLink"] | order(order asc){ "id": _id, name, url, note },
-  "gallery": *[_type == "galleryImage"] | order(order asc){ "id": _id, caption, image${IMG} },
+  "gallery": *[_type == "galleryImage" && hidden != true] | order(order asc){ "id": _id, caption, image${IMG} },
   "pages": *[_type == "page" && defined(slug.current)]{ "slug": slug.current, title, eyebrow, sections[]{ ..., image${IMG} } }
 }`)
 
@@ -47,32 +47,39 @@ const rotate = <T,>(arr: T[], i: number) => arr[i % arr.length]
 export async function getContent(): Promise<SiteContent> {
   'use cache'
   cacheTag('content')
-  cacheLife('max')
 
-  if (!isSanityConfigured) return P
+  if (!isSanityConfigured) {
+    cacheLife('max')
+    return P
+  }
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const d: any = await client.fetch(CONTENT_QUERY).catch((e) => {
     console.error('[content] Sanity fetch failed, using placeholders', e)
     return null
   })
-  if (!d?.settings) return P
+  if (!d?.settings) {
+    cacheLife('minutes') // try again soon instead of keeping the starter content after a hiccup
+    return P
+  }
+  cacheLife('max')
   const s = d.settings
 
   return {
     settings: {
       partnerOne: pick(s.partnerOne, P.settings.partnerOne),
       partnerTwo: pick(s.partnerTwo, P.settings.partnerTwo),
-      lastName: pick(s.lastName, P.settings.lastName),
+      // Optional wording: empty means the couple took it out, so the starter text must not come back
+      lastName: s.lastName ?? '',
       date: pick(s.date, P.settings.date),
       dateLabel: pick(s.dateLabel, P.settings.dateLabel),
       location: pick(s.location, P.settings.location),
-      tagline: pick(s.tagline, P.settings.tagline),
+      tagline: s.tagline ?? '',
       heroImage: toImg(s.heroImage, P.settings.heroImage),
       shareImage: toImg(s.shareImage, P.settings.shareImage ?? P.settings.heroImage),
       photoCredit: s.photoCredit ?? undefined,
       intro: {
-        eyebrow: pick(s.introEyebrow, P.settings.intro.eyebrow),
+        eyebrow: s.introEyebrow ?? '',
         heading: pick(s.introHeading, P.settings.intro.heading),
         body: pick(s.introBody, P.settings.intro.body),
         image: toImg(s.introImage, P.settings.intro.image),
@@ -92,7 +99,7 @@ export async function getContent(): Promise<SiteContent> {
       hashtag: s.hashtag ?? undefined,
       contactEmail: s.contactEmail ?? undefined,
       nav: s.nav?.length ? s.nav : P.settings.nav,
-      footerNote: pick(s.footerNote, P.settings.footerNote),
+      footerNote: s.footerNote ?? '',
       colors: s.colors ?? undefined,
     },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -103,11 +110,11 @@ export async function getContent(): Promise<SiteContent> {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     story: (d.story ?? []).map((m: any, i: number) => ({ ...m, image: toImg(m.image, rotate(P.story, i).image) })),
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    people: (d.people ?? []).map((p: any, i: number) => ({ ...p, image: toImg(p.image, rotate(P.people, i).image) })),
+    people: (d.people ?? []).map((p: any, i: number) => ({ ...p, image: toImg(p.image, { ...rotate(P.people, i).image, alt: '' }) })),
     faqs: d.faqs ?? [],
     registry: {
       heading: pick(s.registryHeading, P.registry.heading),
-      body: pick(s.registryBody, P.registry.body),
+      body: s.registryBody ?? '',
       image: toImg(s.registryImage, P.registry.image),
       links: d.registry ?? [],
     },

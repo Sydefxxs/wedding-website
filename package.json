@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test tests/*.test.ts",
     "seed": "node --env-file-if-exists=.env.local --import tsx scripts/seed-sanity.ts",
     "import-guests": "node --env-file-if-exists=.env.local --import tsx scripts/import-guests.ts",
     "check-privacy": "node --env-file-if-exists=.env.local --import tsx scripts/check-privacy.ts",
