@@ -4,6 +4,8 @@ import { refresh, updateTag } from 'next/cache'
 import { z } from 'zod'
 import { requireOwner } from '@/lib/dashboard/auth'
 import { inviteId } from '@/lib/dashboard/invites'
+import type { Lang } from '@/lib/i18n'
+import { esName } from '@/lib/i18n/fields'
 import { INVITE_MESSAGE_MAX, INVITE_STEPS } from '@/lib/invites'
 import { toE164 } from '@/lib/phone'
 import { isSanityConfigured } from '@/sanity/env'
@@ -57,9 +59,10 @@ export async function recordInvite(input: z.input<typeof Invite>): Promise<Actio
 
 const Message = z.string().trim().min(1).max(INVITE_MESSAGE_MAX)
 
-export async function saveInviteMessage(text: string): Promise<ActionResult> {
+export async function saveInviteMessage(text: string, lang: Lang): Promise<ActionResult> {
   await requireOwner()
   const parsed = Message.safeParse(text)
+  const field = lang === 'es' ? esName('inviteMessage') : 'inviteMessage'
   if (!parsed.success) return { ok: false, error: `Please write a message of up to ${INVITE_MESSAGE_MAX} characters.` }
   if (!parsed.data.includes('{link}')) return { ok: false, error: 'Please keep {link} in the message, so guests get your website.' }
   if (!isSanityConfigured) return NOT_CONNECTED
@@ -68,7 +71,7 @@ export async function saveInviteMessage(text: string): Promise<ActionResult> {
     const ids = await writeClient.fetch<string[]>(`*[_id in ["siteSettings", "drafts.siteSettings"]]._id`, {}, { perspective: 'raw', cache: 'no-store' })
     if (!ids.length) return { ok: false, error: 'Your site settings aren’t in the database yet, so nothing was saved.' }
     const tx = writeClient.transaction()
-    for (const id of ids) tx.patch(id, (p) => p.set({ inviteMessage: parsed.data }))
+    for (const id of ids) tx.patch(id, (p) => p.set({ [field]: parsed.data }))
     await tx.commit()
   } catch {
     console.error('[invites] could not save the message')

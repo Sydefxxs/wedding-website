@@ -1,5 +1,7 @@
 /** Shared by the dashboard's Text invites page and its server code. Nothing here reads private data. */
 
+import { translate, type Lang } from './i18n'
+
 /** "opened": Messages was opened with the invite, but nobody has confirmed that it was sent. */
 export type InviteStatus = 'none' | 'opened' | 'sent'
 
@@ -21,13 +23,25 @@ export type InvitePerson = {
 
 export const INVITE_MESSAGE_MAX = 600
 
-/** Fills {name} {couple} {date} {deadline} {link}. "The Lopez Family" is greeted as "Hi Lopez Family!"; with no name, "Hi {name}!" becomes "Hi!". */
-export function fillInvite(template: string, v: { name: string; couple: string; date: string; deadline: string; link: string }) {
-  const name = v.name.trim().replace(/^the\s+(?=\S)/i, '')
+export type InviteDetails = { couple: string; date: string; deadline: string; link: string }
+
+/** "The Lopez Family" → "Lopez Family", or "familia Lopez" in Spanish, so the greeting sounds natural. */
+function greeting(name: string, lang: Lang) {
+  const n = name.trim().replace(/^the\s+(?=\S)/i, '')
+  return lang === 'es' ? n.replace(/^(.+?)\s+family$/i, 'familia $1') : n
+}
+
+/**
+ * Fills {name} {couple} {date} {deadline} {link}. With no name, "Hi {name}!" becomes "Hi!".
+ * `password` is the site password while it's on: guests can't open the link without it, so it's always added.
+ */
+export function fillInvite(template: string, v: InviteDetails & { name: string }, lang: Lang = 'en', password = '') {
+  const name = greeting(v.name, lang)
   const values: Record<string, string> = { ...v, name }
-  return (name ? template : template.replace(/[^\S\n]*\{name\}/g, ''))
+  const text = (name ? template : template.replace(/,?[^\S\n]*\{name\}/g, ''))
     .replace(/\{(name|couple|date|deadline|link)\}/g, (_, key: string) => values[key])
     .trim()
+  return password ? `${text}\n\n${translate(lang, 'Password: {password}', { password })}` : text
 }
 
 /** Opens the phone's own messaging app. "?&body=" is the form that both iPhone and Android understand. */
