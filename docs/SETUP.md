@@ -55,6 +55,14 @@ Anyone with the link can RSVP — they type their name, their family name, how m
 
 A guest list is only for tracking: fill in `docs/guest-list-template.csv` (one row per family, names separated by `;`) and send it to Claude, or add families by hand in the Studio's **RSVPs** tab. The **RSVPs** tab then shows who hasn't replied yet.
 
+## 7. RSVP confirmation emails (optional, after the domain is connected)
+1. Sign up at **resend.com** (the free plan covers 100 emails a day).
+2. **Domains → Add domain** → your domain, and add the records it shows where you bought the domain.
+3. **API Keys → Create** → copy the key. Keep it private.
+4. In Vercel → Settings → Environment Variables, add `RESEND_API_KEY` (the key) and `RSVP_FROM_EMAIL` (e.g. `rsvp@your-domain.com`), then redeploy.
+
+Guests who leave an email then get a thank-you with every event, the addresses and a calendar file, in the language they used. Replies go to the contact email in Site Settings.
+
 ---
 
 ### Where things are once it's on

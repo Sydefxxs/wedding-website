@@ -221,6 +221,7 @@ const interfaceText: Record<string, string> = {
   'Type the password from your invitation to come in.': 'Escribe la contraseña de tu invitación para entrar.',
   'That isn’t the password. Check your invitation and try again.': 'Esa no es la contraseña. Revisa tu invitación e inténtalo de nuevo.',
   'Point your camera at the code and add the photos you take tonight.': 'Apunta tu cámara al código y sube las fotos que tomes esta noche.',
+  Directions: 'Cómo llegar',
   'What’s next?': '¿Qué sigue?',
   'Point your camera at the code for tonight’s schedule and directions.': 'Apunta tu cámara al código para ver el horario y cómo llegar.',
   'Photo code': 'Código para fotos',

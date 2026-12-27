@@ -16,10 +16,10 @@ const files = (dir: string): string[] =>
 
 test('every fixed text on the public site has a Spanish version', () => {
   const missing: string[] = []
-  for (const f of [...files('app/(site)'), ...files('app/(es)'), ...files('components').filter((p) => !p.includes('dashboard')), 'lib/rsvp.ts']) {
+  for (const f of [...files('app/(site)'), ...files('app/(es)'), ...files('app/(gate)'), ...files('components').filter((p) => !p.includes('dashboard')), 'lib/rsvp.ts', 'lib/rsvp-email.ts', 'app/dashboard/cards/page.tsx']) {
     const src = readFileSync(f, 'utf8')
     // t('…'), t(cond ? '…' : '…', { … }) and translate(lang, '…')
-    for (const call of src.matchAll(/\b(?:t|translate)\(((?:[^()'"`{]|'[^'\n]*')*)/g)) {
+    for (const call of src.matchAll(/\b(?:t|translate|en|es)\(((?:[^()'"`{]|'[^'\n]*')*)/g)) {
       const text = call[1].replace(/(===|!==)\s*'[^']*'/g, '')
       for (const [, key] of text.matchAll(/'([^'\n]*)'/g)) if (key.length > 2 && !(key in ES)) missing.push(`${f}: ${key}`)
     }

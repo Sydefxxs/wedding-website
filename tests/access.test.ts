@@ -19,17 +19,17 @@ test('the password page only sends people to this site', () => {
 })
 
 test('the confirmation email has the reply, the events and a calendar file', () => {
-  const mail = rsvpEmail(reply, settings, events)
+  const mail = rsvpEmail(reply, placeholderContent.settings, placeholderContent.events)
   assert.match(mail.html, /Adults: 2/)
   assert.doesNotMatch(mail.html, /\[[^\]]+\]/)
   assert.match(mail.calendar, /BEGIN:VEVENT/)
-  assert.match(rsvpEmail({ ...reply, lang: 'es' }, settings, events).html, /\/es\/rsvp/)
-  assert.equal(rsvpEmail({ ...reply, attending: false }, settings, events).calendar, '')
+  assert.match(rsvpEmail({ ...reply, lang: 'es' }, placeholderContent.settings, placeholderContent.events).html, /\/es\/rsvp/)
+  assert.equal(rsvpEmail({ ...reply, attending: false }, placeholderContent.settings, placeholderContent.events).calendar, '')
 })
 
 test('a stranger can’t put links or code in the email', () => {
   assert.equal(plainName('Win at evil.com now'), '')
   assert.equal(plainName('María José Lopez-Garza Jr.'), 'María José Lopez-Garza Jr.')
-  const mail = rsvpEmail({ ...reply, name: '<b>x</b> y', family: 'https://evil.com' }, settings, events)
+  const mail = rsvpEmail({ ...reply, name: '<b>x</b> y', family: 'https://evil.com' }, placeholderContent.settings, placeholderContent.events)
   assert.doesNotMatch(mail.html, /evil|<b>x/)
 })
