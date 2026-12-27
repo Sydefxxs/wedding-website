@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 import { usePathname } from 'next/navigation'
-import { ArrowSquareOut, CheckSquare, Clock, EnvelopeSimple, House, Images, ListChecks, Palette, PencilSimple, SignOut, UsersThree } from '@phosphor-icons/react'
+import { ArrowSquareOut, CheckSquare, Clock, EnvelopeSimple, House, Images, ListChecks, LockSimple, Palette, PencilSimple, QrCode, SignOut, UsersThree } from '@phosphor-icons/react'
 import { logout } from '@/app/dashboard/actions'
 import { cn } from '@/lib/utils'
 import { GuardedLink } from './GuardedLink'
@@ -17,6 +17,8 @@ const LINKS = [
   { href: '/dashboard/invites', label: 'Invites', Icon: EnvelopeSimple },
   { href: '/dashboard/plan', label: 'Day plan', Icon: Clock },
   { href: '/dashboard/to-do', label: 'To-do and budget', Icon: CheckSquare },
+  { href: '/dashboard/cards', label: 'Table cards', Icon: QrCode },
+  { href: '/dashboard/password', label: 'Site password', Icon: LockSimple },
 ]
 
 export function Shell({ children }: { children: React.ReactNode }) {

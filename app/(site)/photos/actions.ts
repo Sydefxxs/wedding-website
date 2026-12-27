@@ -3,10 +3,11 @@
 import { headers } from 'next/headers'
 import { updateTag } from 'next/cache'
 import { isSanityConfigured } from '@/sanity/env'
+import { tr } from '@/lib/i18n'
 import { PRIVATE_SETTINGS_ID, privateId } from '@/lib/private-ids'
 import { writeClient } from '@/sanity/lib/write-client'
 
-export type UploadResult = { ok: true; demo?: boolean; hidden?: boolean } | { ok: false; error: string }
+export type UploadResult = { ok: true; demo?: boolean; hidden?: boolean } | { ok: false; error: string; stop?: boolean }
 
 const MAX_BYTES = 9 * 1024 * 1024
 const TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif']
@@ -26,17 +27,18 @@ async function tooMany() {
 
 /** One photo per call (the page sends them one at a time so each shows progress). */
 export async function uploadGuestPhoto(form: FormData): Promise<UploadResult> {
+  const t = tr(form.get('lang') === 'es' ? 'es' : 'en')
   const file = form.get('photo')
   const name = String(form.get('name') ?? '').trim().slice(0, 80)
   const caption = String(form.get('caption') ?? '').trim().slice(0, 200)
   const code = String(form.get('code') ?? '').trim()
 
-  if (!(file instanceof File) || file.size === 0) return { ok: false, error: 'Please choose a photo.' }
-  if (!TYPES.includes(file.type)) return { ok: false, error: 'That file isn’t a photo we can use (JPG, PNG, WebP or HEIC).' }
-  if (file.size > MAX_BYTES) return { ok: false, error: 'That photo is too large.' }
+  if (!(file instanceof File) || file.size === 0) return { ok: false, error: t('Please choose a photo.') }
+  if (!TYPES.includes(file.type)) return { ok: false, error: t('That file isn’t a photo we can use (JPG, PNG, WebP or HEIC).') }
+  if (file.size > MAX_BYTES) return { ok: false, error: t('That photo is too large.') }
 
   if (!isSanityConfigured) return { ok: true, demo: true }
-  if (await tooMany()) return { ok: false, error: 'That’s a lot of photos at once — give it a few minutes and try again.' }
+  if (await tooMany()) return { ok: false, error: t('That’s a lot of photos at once — give it a few minutes and try again.') }
 
   const settings = await writeClient.fetch<{ open?: boolean; code?: string; moderate?: boolean } | null>(
     `{
@@ -46,9 +48,9 @@ export async function uploadGuestPhoto(form: FormData): Promise<UploadResult> {
     }`,
     { privateSettings: PRIVATE_SETTINGS_ID },
   )
-  if (settings?.open === false) return { ok: false, error: 'Photo uploads are closed right now.' }
+  if (settings?.open === false) return { ok: false, error: t('Photo uploads are closed right now.'), stop: true }
   const required = settings?.code?.trim()
-  if (required && code.toLowerCase() !== required.toLowerCase()) return { ok: false, error: 'That upload code doesn’t match — check the card on your table.' }
+  if (required && code.toLowerCase() !== required.toLowerCase()) return { ok: false, error: t('That upload code doesn’t match — check the card on your table.'), stop: true }
 
   try {
     const asset = await writeClient.assets.upload('image', Buffer.from(await file.arrayBuffer()), {
@@ -69,6 +71,6 @@ export async function uploadGuestPhoto(form: FormData): Promise<UploadResult> {
     return { ok: true, hidden }
   } catch (err) {
     console.error('[photos] upload failed', err)
-    return { ok: false, error: 'Something went wrong uploading that photo — please try again.' }
+    return { ok: false, error: t('Something went wrong uploading that photo — please try again.') }
   }
 }

@@ -1,11 +1,12 @@
 import type { StoryMoment } from '@/lib/types'
+import type { T } from '@/lib/i18n'
 import { Photo } from '@/components/ui/Photo'
 import { Parallax } from '@/components/motion/Parallax'
 import { Reveal } from '@/components/motion/Reveal'
 import { ButtonLink } from '@/components/ui/Button'
 
 /** Overlapping collage of three story photos moving at different speeds. */
-export function StoryTeaser({ story }: { story: StoryMoment[] }) {
+export function StoryTeaser({ story, t }: { story: StoryMoment[]; t: T }) {
   if (story.length < 3) return null
   const [a, b, c] = [story[0], story[2], story[4] ?? story[1]]
   return (
@@ -24,10 +25,10 @@ export function StoryTeaser({ story }: { story: StoryMoment[] }) {
         </div>
         <div className="order-1 md:order-2 md:col-span-4 md:col-start-9">
           <Reveal>
-            <p className="eyebrow mb-6 text-accent">Our story</p>
-            <h2 className="text-h1">How we got <em className="font-light text-rose">here.</em></h2>
-            <p className="text-lead mt-8 text-ink-2">From {a.title.toLowerCase()} to {story[story.length - 1].title.toLowerCase()} — the short version, with photos.</p>
-            <ButtonLink href="/story" variant="secondary" className="mt-10">Read our story</ButtonLink>
+            <p className="eyebrow mb-6 text-accent">{t('Our Story')}</p>
+            <h2 className="text-h1">{t('How we got')} <em className="font-light text-rose">{t('here.')}</em></h2>
+            <p className="text-lead mt-8 text-ink-2">{t('From {first} to {last} — the short version, with photos.', { first: a.title.toLowerCase(), last: story[story.length - 1].title.toLowerCase() })}</p>
+            <ButtonLink href="/story" variant="secondary" className="mt-10">{t('Read our story')}</ButtonLink>
           </Reveal>
         </div>
       </div>

@@ -1,3 +1,6 @@
+import { HOME_MODES } from '../phase'
+import { SPANISH_FIELDS, esName } from '../i18n/fields'
+
 /**
  * What the dashboard can edit. One list drives the forms, the checks on the server and what gets saved,
  * so adding a field here is all it takes (plus the Sanity schema and lib/content.ts).
@@ -21,13 +24,21 @@ export type Field = {
   initial?: string | number | boolean
 }
 
-export type Kind = 'siteSettings' | 'event' | 'storyMoment' | 'person' | 'faq' | 'registryLink' | 'galleryImage' | 'page' | PrivateType
+export type Kind = 'siteSettings' | 'event' | 'storyMoment' | 'person' | 'faq' | 'registryLink' | 'galleryImage' | 'page' | 'outfit' | 'quizQuestion' | PrivateType
 
 const text = (name: string, label: string, o: Partial<Field> = {}): Field => ({ name, label, type: 'text', max: 200, ...o })
 const area = (name: string, label: string, o: Partial<Field> = {}): Field => ({ name, label, type: 'area', max: 4000, ...o })
 const photo = (name: string, label: string, o: Partial<Field> = {}): Field => ({ name, label, type: 'photo', ...o })
 
 const LINK_HINT = 'A page on this site, like /rsvp, or a full web address starting with https://'
+
+/** Adds a Spanish box for each text guests can read in Spanish (see lib/i18n/fields.ts). */
+function withSpanish(kind: string, fields: Field[]): Field[] {
+  const extra = fields
+    .filter((f) => SPANISH_FIELDS[kind]?.includes(f.name))
+    .map((f): Field => ({ ...f, name: esName(f.name), label: `${f.label}, in Spanish`, required: false, initial: undefined, hint: 'Optional. If it’s empty, Spanish readers see your English text.' }))
+  return [...fields.map((f) => (f.of ? { ...f, of: Object.fromEntries(Object.entries(f.of).map(([k, row]) => [k, { ...row, fields: withSpanish(k, row.fields) }])) } : f)), ...extra]
+}
 
 const pageBlocks: Field['of'] = {
   richText: { label: 'Text', fields: [text('heading', 'Heading'), area('body', 'Text', { required: true })] },
@@ -62,7 +73,7 @@ export type Section = {
   collection?: Collection
 }
 
-export const SECTIONS: Section[] = [
+const BASE_SECTIONS: Section[] = [
   {
     slug: 'home',
     title: 'Home page',
@@ -208,6 +219,63 @@ export const SECTIONS: Section[] = [
     },
   },
   {
+    slug: 'day',
+    title: 'News, wedding day and after',
+    blurb: 'The news banner, what the home page shows on the day, and the thank-you afterwards.',
+    view: '/',
+    settings: {
+      fields: [
+        { name: 'bannerOn', label: 'Show the news banner', type: 'toggle' },
+        text('bannerText', 'News banner', { max: 140, hint: 'One line at the top of every page. For example: Doors open at 5:30.' }),
+        { name: 'homeMode', label: 'Home page', type: 'choice', required: true, initial: 'auto', options: HOME_MODES.map((m) => ({ value: m.value, label: m.title })), hint: 'Leave it on automatic and it changes by itself. You can always look at the other two at /today and /thank-you.' },
+        { name: 'envelopeOff', label: 'Skip the envelope on the first visit', type: 'toggle' },
+        text('dayHeading', 'Wedding day heading'),
+        area('dayMessage', 'Wedding day message', { max: 600 }),
+        text('thanksHeading', 'Thank-you heading'),
+        area('thanksMessage', 'Thank-you message', { hint: 'Leave an empty line to start a new paragraph.' }),
+        photo('thanksImage', 'Thank-you photo', { hint: 'Empty shows the big photo from your home page.' }),
+      ],
+    },
+  },
+  {
+    slug: 'wear',
+    title: 'What to wear',
+    blurb: 'What your dress code means, with photo examples if you like.',
+    view: '/what-to-wear',
+    settings: {
+      heading: 'The guide',
+      fields: [
+        text('wearHeading', 'Heading'),
+        area('wearIntro', 'Message'),
+        area('wearYes', 'Good choices', { hint: 'One per line.' }),
+        area('wearNo', 'Please avoid', { hint: 'One per line. Empty hides this list.' }),
+        area('wearColors', 'About colors', { max: 600, hint: 'For example, colors you’d like guests to leave for the wedding party. Empty hides it.' }),
+      ],
+    },
+    collection: {
+      kind: 'outfit', singular: 'example', titleField: 'title', subtitleField: 'note', ordered: true,
+      fields: [photo('image', 'Photo', { required: true }), text('title', 'What it shows', { required: true }), text('note', 'Short note')],
+    },
+  },
+  {
+    slug: 'quiz',
+    title: 'Quiz',
+    blurb: 'How well do guests know you two? The quiz shows up once it has a question.',
+    view: '/quiz',
+    settings: { heading: 'Top of the page', fields: [area('quizIntro', 'Message', { max: 600 })] },
+    collection: {
+      kind: 'quizQuestion', singular: 'question', titleField: 'question', ordered: true,
+      fields: [
+        text('question', 'Question', { required: true }),
+        text('answerA', 'Answer A', { required: true }),
+        text('answerB', 'Answer B', { required: true }),
+        text('answerC', 'Answer C', { required: true }),
+        { name: 'right', label: 'The right one', type: 'choice', required: true, initial: 'a', options: [{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }, { value: 'c', label: 'C' }] },
+        text('note', 'The story behind it', { hint: 'Optional. Guests see it after they answer.' }),
+      ],
+    },
+  },
+  {
     slug: 'menu',
     title: 'Menu and footer',
     blurb: 'Menu links, the footer note and the photo shown when you text the link.',
@@ -222,6 +290,12 @@ export const SECTIONS: Section[] = [
     },
   },
 ]
+
+export const SECTIONS: Section[] = BASE_SECTIONS.map((s) => ({
+  ...s,
+  settings: s.settings && { ...s.settings, fields: withSpanish('siteSettings', s.settings.fields) },
+  collection: s.collection && { ...s.collection, fields: withSpanish(s.collection.kind, s.collection.fields) },
+}))
 
 export const PHOTO_SETTINGS: Field[] = [
   { name: 'guestUploadsOpen', label: 'Guests can add photos', type: 'toggle' },

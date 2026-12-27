@@ -16,6 +16,8 @@ Wedding website for **Arath & Ruby Garza — April 24, 2027**. Next.js 16 (App R
 - Start every dashboard page and server action with `await requireOwner()` (`lib/dashboard/auth.ts`). A layout check alone doesn't protect them.
 - Read `DESIGN.md` before touching UI. Use tokens (CSS vars / Tailwind theme), never raw hex or px values.
 - Don't hard-code copy, names, dates, events or images in components — add a field (type in `lib/types.ts`, schema in `sanity/schemaTypes`, mapping in `lib/content.ts`, starter value in `content/placeholder.ts`, seed in `scripts/seed-sanity.ts`).
+- Every public page exists in English and Spanish: put page bodies in `components/pages/` with a `lang` prop, fixed words through `t('…')` with the Spanish in `lib/i18n/es.ts`, and editable text fields in `lib/i18n/fields.ts`.
+- New top-level public routes are behind `proxy.ts` (site password) automatically; add their slug to `TAKEN` in `app/dashboard/actions.ts`.
 - Images go through `components/ui/Photo.tsx` (`next/image`, `alt`, `sizes`, hotspot → object-position, blur-up).
 - Photos of the couple: strip location data (`npm run add-photo` does it) and keep the photographer's watermark/credit (Roy Esparza Photography).
 - Every animation needs a `prefers-reduced-motion` fallback and must animate only `transform`/`opacity`/`clip-path`.

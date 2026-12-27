@@ -1,31 +1,44 @@
-import Link from 'next/link'
 import type { SiteSettings } from '@/lib/types'
+import type { T } from '@/lib/i18n'
+import { SiteLink } from '@/lib/i18n/client'
 import { Monogram } from '@/components/ui/Monogram'
 import { ButtonLink } from '@/components/ui/Button'
 
 /** Deepest-black band with gold details; the rose ampersand is the only red. */
-export function Footer({ s }: { s: SiteSettings }) {
+export function Footer({ s, t, rsvpOpen }: { s: SiteSettings; t: T; rsvpOpen: boolean }) {
   return (
     <footer className="relative overflow-hidden bg-night text-ink">
       <div className="container-x py-24 md:py-32">
         <div className="grid gap-16 md:grid-cols-12">
           <div className="md:col-span-7">
-            <p className="eyebrow mb-6 text-gold-light">Kindly reply by {s.rsvpDeadlineLabel}</p>
-            <p className="font-display text-h1">
-              We can’t wait to<br />
-              <em className="font-light text-gold-light">celebrate with you.</em>
-            </p>
-            <ButtonLink href="/rsvp" variant="light" className="mt-10">RSVP now</ButtonLink>
+            {rsvpOpen ? (
+              <>
+                <p className="eyebrow mb-6 text-gold-light">{t('Kindly reply by {date}', { date: s.rsvpDeadlineLabel })}</p>
+                <p className="font-display text-h1">
+                  {t('We can’t wait to')}<br />
+                  <em className="font-light text-gold-light">{t('celebrate with you.')}</em>
+                </p>
+                <ButtonLink href="/rsvp" variant="light" className="mt-10">{t('RSVP now')}</ButtonLink>
+              </>
+            ) : (
+              <>
+                <p className="font-display text-h1">
+                  {t('Thank you for being')}<br />
+                  <em className="font-light text-gold-light">{t('part of our day.')}</em>
+                </p>
+                <ButtonLink href="/photos" variant="light" className="mt-10">{t('Share Photos')}</ButtonLink>
+              </>
+            )}
           </div>
           <div className="md:col-span-4 md:col-start-9">
             <ul className="grid grid-cols-2 gap-y-3 text-[0.95rem] text-ink/80">
               {s.nav.map((l) => (
-                <li key={l.href}><Link href={l.href} className="link-draw">{l.label}</Link></li>
+                <li key={l.href}><SiteLink href={l.href} className="link-draw">{l.label}</SiteLink></li>
               ))}
             </ul>
             {s.contactEmail && (
               <p className="mt-10 text-[0.95rem] text-ink/80">
-                Questions? <a className="link-draw text-ink" href={`mailto:${s.contactEmail}`}>{s.contactEmail}</a>
+                {t('Questions?')} <a className="link-draw text-ink" href={`mailto:${s.contactEmail}`}>{s.contactEmail}</a>
               </p>
             )}
           </div>

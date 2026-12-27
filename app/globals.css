@@ -231,3 +231,65 @@ html.lenis, html.lenis body { height: auto; }
 .monogram-ring { stroke-dashoffset: 1; animation: ring-draw 2.2s var(--ease-out) 0.6s both; }
 @keyframes hairline { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .hairline-draw { animation: hairline 1.6s var(--ease-out) 0.5s both; }
+
+/* ───── Invitation envelope (first visit to the home page) ───── */
+.envelope { display: none; }
+.envelope-on .envelope {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.5rem;
+  position: fixed; inset: 0; z-index: 80; padding: 1.5rem; background: var(--night);
+}
+.envelope-on { overflow: hidden; }
+.envelope-on:not(.envelope-opening) :is(header, #main, footer, .page-curtain) { visibility: hidden; }
+
+.envelope-body { position: relative; width: min(86vw, 30rem); aspect-ratio: 7 / 5; perspective: 60rem; cursor: pointer; }
+.envelope-body > span { position: absolute; }
+/* Ivory paper: three close shades so the folds read without shadows */
+.envelope-back { inset: 0; background: color-mix(in oklab, var(--ink) 72%, var(--night)); }
+.envelope-front { inset: 0; background: color-mix(in oklab, var(--ink) 94%, var(--gold)); clip-path: polygon(0 0, 50% 56%, 100% 0, 100% 100%, 0 100%); }
+.envelope-flap { inset: 0 0 38% 0; background: color-mix(in oklab, var(--ink) 84%, var(--gold)); clip-path: polygon(0 0, 100% 0, 50% 100%); transform-origin: top; }
+.envelope-card {
+  inset: 6% 5%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: var(--ink); color: var(--night); text-align: center;
+}
+.envelope-seal {
+  left: 50%; top: 60%; width: 4.2rem; aspect-ratio: 1; margin: -2.1rem 0 0 -2.1rem;
+  display: grid; place-items: center; border-radius: 999px; background: var(--night); color: var(--ink);
+}
+.envelope-body:hover .envelope-seal { transform: scale(1.06); }
+.envelope-seal { transition: transform 0.5s var(--ease-out), opacity 0.4s var(--ease-out); }
+.envelope-text { transition: opacity 0.4s var(--ease-out); }
+
+.envelope.is-open .envelope-text, .envelope.is-open .envelope-seal { opacity: 0; }
+.envelope.is-open .envelope-flap { animation: envelope-flap 0.8s var(--ease-out) 0.25s both; }
+.envelope.is-open .envelope-card { animation: envelope-card 1.3s var(--ease-out) 0.85s both; }
+.envelope.is-open { animation: envelope-out 0.7s ease-in 2.2s both; }
+/* Past halfway the flap drops behind the card, so the card can slide out in front of it */
+@keyframes envelope-flap { from { transform: rotateX(0); } 50% { z-index: 1; } 51% { z-index: -1; } to { transform: rotateX(180deg); z-index: -1; } }
+@keyframes envelope-card { to { transform: translateY(-62%); } }
+@keyframes envelope-out { to { opacity: 0; transform: scale(1.04); } }
+
+/* ───── Table cards (dashboard → print): white paper, dark ink, whatever colors the site has ───── */
+.table-cards {
+  --card-paper: #ffffff;
+  --card-ink: #1c1719;
+  --card-line: #c9a961;
+  display: grid;
+  width: 8.5in;
+  height: 11in;
+  grid-template: 1fr 1fr / 1fr 1fr;
+  background: var(--card-paper);
+  color: var(--card-ink);
+  print-color-adjust: exact;
+}
+.table-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.16in;
+  padding: 0.4in;
+  text-align: center;
+  outline: 0.5px dashed var(--card-line);
+}
+.table-card-qr { width: 1.6in; }
+.table-card-qr svg { display: block; width: 100%; height: auto; }

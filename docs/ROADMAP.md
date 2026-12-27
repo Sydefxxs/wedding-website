@@ -68,21 +68,33 @@ Each phase ends with something we can open and react to. Agents/skills reference
 - [x] Guest list CSV import (`npm run import-guests`, preview first)
 - [x] Turn on saving to Sanity
 - [x] Studio RSVPs tab: head count (adults / kids / plus ones), CSV download
+- [x] Confirmation email with the events and a calendar file
+- [ ] Turn it on: `RESEND_API_KEY` and `RSVP_FROM_EMAIL` in Vercel (needs the domain)
 - [x] Text invites from the dashboard: type a number (or pick a family), send from our own phone, see who's been invited
-- [ ] Optional: confirmation email (Resend)
 
 ## Phase 5b — Guest photo sharing 🟡
 - [x] `/photos`: guests upload from their phones (shrunk in the browser), shared grid, viewer, download one or all (zip)
 - [x] Editor controls: hide photos, approve-before-showing, optional upload code for table cards, open/close uploads
 - [ ] Saving uploads (needs Sanity + Vercel — `docs/SETUP.md`)
-- [ ] Print table cards with a QR code to `/photos` (+ the upload code if we use one)
+- [x] Table cards with QR codes, ready to print from the dashboard
+- [ ] Print the table cards, after the domain is final
+
+## Phase 5c — Guest extras 🟡
+- [x] Spanish version of every page
+- [x] Envelope that opens on the first visit
+- [x] What to wear page
+- [x] Quiz page
+- [ ] Our quiz questions (dashboard → Website → Quiz)
+- [x] Wedding day home page and thank-you version
+- [x] News banner
+- [x] Important pages work with a weak signal
 
 ## Phase 6 — Polish, privacy & launch
 - [x] City, venue, times, dress code, kids, parking, RSVP deadline, contact email
 - [ ] Remaining `[brackets]`: story, wedding party, registry
 - [ ] Remaining photos: venue, wedding party (`swap-placeholder-image` skill)
 - [ ] Ask Roy Esparza for web-size files (and OK to post with credit)
-- [ ] Optional site password
+- [x] Optional site password (dashboard → Site password)
 - [ ] Accessibility + Lighthouse pass (`qa-reviewer` agent, `launch-checklist` skill)
 - [x] Custom domain → https://arathandruby.com
 - [ ] Final proofread by both of us → send the link 🎉

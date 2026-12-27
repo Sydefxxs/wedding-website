@@ -1,13 +1,15 @@
 'use server'
 
 import { updateTag } from 'next/cache'
+import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { isSanityConfigured } from '@/sanity/env'
 import { writeClient } from '@/sanity/lib/write-client'
 import { getContent } from '@/lib/content'
 import { COLOR_FIELDS, isHex } from '@/lib/colors'
 import { PRIVATE_SETTINGS_ID, privateId } from '@/lib/private-ids'
-import { requireOwner, signIn, signOut } from '@/lib/dashboard/auth'
+import { isDashboardPassword, requireOwner, signIn, signOut } from '@/lib/dashboard/auth'
+import { MIN_SITE_PASSWORD, SITE_COOKIE, SITE_COOKIE_SECONDS, SITE_PASSWORD_ID, normalizePassword, passValue } from '@/lib/site-password'
 import { derived, normName, toStored, type PhotoValue, type Values } from '@/lib/dashboard/convert'
 import { PRIVATE_LISTS, SECRET_SETTINGS, SECTIONS, fieldsFor, isPrivateKind, type Kind } from '@/lib/dashboard/fields'
 import { PLAN_SHARE, newPlanKey } from '@/lib/dashboard/plan-share'
@@ -74,7 +76,7 @@ async function deleteUnused(assets: string[]) {
 }
 
 // Pages already in the site's code, which an extra page would never be able to replace
-const TAKEN = ['story', 'schedule', 'party', 'gallery', 'photos', 'plan', 'registry', 'faq', 'rsvp', 'dashboard', 'studio', 'api', 'icon', 'opengraph-image']
+const TAKEN = ['story', 'schedule', 'party', 'gallery', 'photos', 'registry', 'faq', 'rsvp', 'dashboard', 'studio', 'api', 'icon', 'opengraph-image', 'es', 'today', 'thank-you', 'what-to-wear', 'quiz', 'enter', 'plan', 'media', 'guestbook', 'album']
 
 /* ── Site content, guest list and replies ── */
 
@@ -196,6 +198,20 @@ export async function importGuests(text: string): Promise<SaveResult & { added?:
     return { ok: true }
   })
   return res.ok ? { ...res, added, skipped } : res
+}
+
+/* ── One password for the whole site ── */
+
+export async function saveSitePassword(on: boolean, typed: string): Promise<SaveResult> {
+  return change(async () => {
+    const password = String(typed ?? '').trim().slice(0, 60)
+    if (on && normalizePassword(password).length < MIN_SITE_PASSWORD) return { ok: false, error: `Please use at least ${MIN_SITE_PASSWORD} letters or numbers.` }
+    if (password && isDashboardPassword(password)) return { ok: false, error: 'That’s your dashboard password. Please pick a different one for guests.' }
+    await writeClient.createOrReplace({ _id: SITE_PASSWORD_ID, _type: 'sitePassword', on: on === true, password })
+    // This phone or computer shouldn't be asked for the password the owner just picked
+    if (on) (await cookies()).set(SITE_COOKIE, passValue(password), { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', maxAge: SITE_COOKIE_SECONDS })
+    return { ok: true }
+  })
 }
 
 /* ── Day plan and to-dos ── */

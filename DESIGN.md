@@ -75,6 +75,7 @@ Rules:
 - Reveal: fade + 24px rise, triggered once at 15% in view
 - Images: subtle scale 1.08 → 1 as they enter; parallax max 10%
 - Page transition: dark curtain wipe, 900ms (the wrapper keeps no transform afterwards — a leftover transform breaks pinned sections)
+- Envelope: only on a guest's very first visit, only before the wedding; one tap opens it, and it can be skipped or turned off in the dashboard
 - `prefers-reduced-motion`: opacity fades only, no parallax/pinning/smooth-scroll
 
 ## Imagery & icons

@@ -64,6 +64,14 @@ How it's connected, in case it ever needs fixing:
 - **Sanity webhook**: still uses the `vercel.app` address, which works. If that address is ever redirected or removed, change the webhook to `https://arathandruby.com/api/revalidate`.
 - Link previews read the domain from Vercel when the site is built, so after changing domains, redeploy once.
 
+## 8. RSVP confirmation emails (optional)
+1. Sign up at **resend.com** (the free plan covers 100 emails a day).
+2. **Domains → Add domain** → `arathandruby.com`, and add the records it shows in Namecheap → Advanced DNS.
+3. **API Keys → Create** → copy the key. Keep it private.
+4. In Vercel → Settings → Environment Variables, add `RESEND_API_KEY` (the key) and `RSVP_FROM_EMAIL` (e.g. `rsvp@arathandruby.com`), then redeploy.
+
+Guests who leave an email then get a thank-you with every event, the addresses and a calendar file, in the language they used. Replies go to the contact email in Site Settings.
+
 ---
 
 ### Where things are once it's on

@@ -55,11 +55,20 @@ Because pages are a **section builder**, we can add, remove and reorder sections
 4. Thank-you screen with their family name.
 5. We view/export RSVPs in Studio (custom list view + CSV export).
 
+## Languages
+Every page exists in English (`app/(site)`) and Spanish (`app/(es)/es`); both render the same `components/pages/*Page.tsx` with a `lang` prop. Fixed words go through `t('English words')` with the Spanish in `lib/i18n/es.ts` (`npm test` fails if one is missing). Fields the couple edits get a Spanish twin by adding them to `lib/i18n/fields.ts`; an empty twin falls back to English.
+
+## Before, on and after the day
+`lib/phase.ts` picks the home page from the wedding date (or the dashboard setting): invitation, `/today`, then `/thank-you`.
+
+## Weak signal
+`public/sw.js` saves the home, today, schedule and FAQ pages in both languages. It always tries the network first and shows the saved copy after 4 seconds. It never saves the dashboard, studio, password page or anything a guest sends.
+
 ## Performance & privacy budget
 - Lighthouse mobile ≥ 90; LCP < 2.5s; CLS < 0.1
 - Hero image priority-loaded, AVIF/WebP via Sanity CDN, blur placeholders (LQIP)
 - Animations GPU-only (transform/opacity); GSAP loaded only on pages that use it
-- Optional site password via middleware; `noindex` until we decide
+- Optional site password: set in the dashboard, kept in the private record `settings.sitePassword`, checked by `proxy.ts` before every page, form and resized photo. The database itself is public, so this keeps out people with the link, not a determined developer. If Sanity can't be reached and the server has no earlier answer, guests are let in; `noindex` until we decide
 - Secrets only in Vercel env vars, never committed
 
 ## Environment variables
@@ -69,5 +78,7 @@ NEXT_PUBLIC_SANITY_DATASET=production
 SANITY_API_READ_TOKEN=
 SANITY_API_WRITE_TOKEN=      # server-only, RSVP writes
 SANITY_REVALIDATE_SECRET=
-SITE_PASSWORD=               # optional
+DASHBOARD_PASSWORD=          # opens /dashboard
+RESEND_API_KEY=              # optional: RSVP confirmation emails
+RSVP_FROM_EMAIL=             # optional: e.g. rsvp@our-domain.com, on a domain verified in Resend
 ```

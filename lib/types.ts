@@ -54,7 +54,24 @@ export type SiteSettings = {
   footerNote: string
   /** the couple's color overrides (empty = original colors) */
   colors?: SiteColors
+  /** one line above the menu on every page; empty = no banner */
+  banner?: string
+  /** which home page guests see. "auto" follows the wedding date */
+  homeMode: HomeMode
+  /** first visit opens with a sealed envelope */
+  envelope: boolean
+  day: { heading: string; message: string }
+  thanks: { heading: string; message: string; image: Img }
+  wear: { heading: string; intro: string; yes: string[]; no: string[]; colors?: string }
+  quizIntro: string
 }
+
+export type HomeMode = 'auto' | 'before' | 'day' | 'after'
+
+/** Photo examples on the What to wear page */
+export type Outfit = { id: string; title: string; note?: string; image: Img }
+
+export type QuizQuestion = { id: string; question: string; answers: string[]; right: number; note?: string }
 
 export type WeddingEvent = {
   id: string
@@ -98,4 +115,6 @@ export type SiteContent = {
   registry: { heading: string; body: string; image: Img; links: Registry[] }
   gallery: GalleryImage[]
   pages: CustomPage[]
+  outfits: Outfit[]
+  quiz: QuizQuestion[]
 }
