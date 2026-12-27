@@ -1,12 +1,22 @@
 import type { Metadata } from 'next'
-import { PageTitle } from '@/components/dashboard/ui'
 import { requireOwner } from '@/lib/dashboard/auth'
+import { getInvitePeople } from '@/lib/dashboard/invites'
+import { getContent } from '@/lib/content'
+import { siteUrl } from '@/lib/site-url'
+import { InviteDesk } from './InviteDesk'
 
 export const metadata: Metadata = { title: 'Invites' }
+
 export const instant = false
 
-/** Placeholder: the text-invite feature replaces this page. */
 export default async function InvitesPage() {
   await requireOwner()
-  return <PageTitle title="Invites" lead="Texting invites from here is being built. Until then, add cell phone numbers under Guest list so they’re ready to use." />
+  const [people, { settings: s }] = await Promise.all([getInvitePeople(), getContent()])
+  return (
+    <InviteDesk
+      people={people}
+      template={s.inviteMessage}
+      details={{ couple: `${s.partnerOne} & ${s.partnerTwo}`, date: s.dateLabel, deadline: s.rsvpDeadlineLabel, link: siteUrl() }}
+    />
+  )
 }

@@ -95,6 +95,7 @@ export async function getContent(): Promise<SiteContent> {
         maxParty: pick(s.rsvpMaxParty, P.settings.rsvp.maxParty),
         plusOnes: pick(s.rsvpPlusOnes, P.settings.rsvp.plusOnes),
       },
+      inviteMessage: pick(s.inviteMessage, P.settings.inviteMessage),
       hashtag: s.hashtag ?? undefined,
       contactEmail: s.contactEmail ?? undefined,
       nav: s.nav?.length ? s.nav : P.settings.nav,

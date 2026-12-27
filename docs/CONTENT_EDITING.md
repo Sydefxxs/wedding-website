@@ -14,6 +14,7 @@ Once Phase 2 is live, everything is editable at **`yourdomain.com/studio`** — 
 | Hide a guest photo | **Guest photos** → open it → tick **Hidden** |
 | Approve photos before they show / set an upload code / close uploads | **Site Settings → Guest photos** |
 | See who RSVP'd + head count | **RSVPs** tab at the top (Download spreadsheet) |
+| Text an invite, or change its wording | **Dashboard → Invites** (opens your own Messages app; you press send) |
 | Change the RSVP thank-you wording | **Site Settings → RSVP page** ({family} = their family name) |
 | Track who hasn't replied (optional) | **RSVPs** tab → *Add a family* (or send Claude a CSV) |
 

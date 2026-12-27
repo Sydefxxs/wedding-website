@@ -58,6 +58,7 @@ Each phase ends with something we can open and react to. Agents/skills reference
 - [x] Guest list CSV import (`npm run import-guests`, preview first)
 - [x] Turn on saving to Sanity
 - [x] Studio RSVPs tab: head count (adults / kids / plus ones), CSV download
+- [x] Text invites from the dashboard: type a number (or pick a family), send from our own phone, see who's been invited
 - [ ] Optional: confirmation email (Resend)
 
 ## Phase 5b — Guest photo sharing 🟡
