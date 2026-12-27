@@ -23,6 +23,7 @@ const CONTENT_QUERY = defineQuery(`{
   "faqs": *[_type == "faq"] | order(order asc){ "id": _id, question, answer, ${es('faq')} },
   "registry": *[_type == "registryLink"] | order(order asc){ "id": _id, name, url, note, ${es('registryLink')} },
   "gallery": *[_type == "galleryImage" && hidden != true] | order(order asc){ "id": _id, caption, ${es('galleryImage')}, image${IMG} },
+  "album": *[_type == "albumPhoto" && hidden != true] | order(order asc){ "id": _id, caption, ${es('albumPhoto')}, image${IMG} },
   "outfits": *[_type == "outfit" && defined(image.asset)] | order(order asc){ "id": _id, title, note, ${es('outfit')}, image${IMG} },
   "quiz": *[_type == "quizQuestion"] | order(order asc){ "id": _id, question, answerA, answerB, answerC, right, note, ${es('quizQuestion')} },
   "pages": *[_type == "page" && defined(slug.current)]{ "slug": slug.current, title, eyebrow, ${es('page')}, sections[]{ ..., image${IMG} } }
@@ -109,6 +110,18 @@ async function loadContent(lang: Lang): Promise<SiteContent> {
         maxParty: pick(s.rsvpMaxParty, P.settings.rsvp.maxParty),
         plusOnes: pick(s.rsvpPlusOnes, P.settings.rsvp.plusOnes),
       },
+      keepsakes: {
+        guestbookHeading: pick(s.guestbookHeading, P.settings.keepsakes.guestbookHeading),
+        guestbookIntro: pick(s.guestbookIntro, P.settings.keepsakes.guestbookIntro),
+        guestbookClosed: s.guestbookClosed === true,
+        capsuleHeading: pick(s.capsuleHeading, P.settings.keepsakes.capsuleHeading),
+        capsuleIntro: pick(s.capsuleIntro, P.settings.keepsakes.capsuleIntro),
+        capsuleClosed: s.capsuleClosed === true,
+        clipsClosed: s.clipsClosed === true,
+        albumHeading: pick(s.albumHeading, P.settings.keepsakes.albumHeading),
+        albumIntro: pick(s.albumIntro, P.settings.keepsakes.albumIntro),
+        albumCredit: s.albumCredit ?? undefined,
+      },
       inviteMessage: pick(s.inviteMessage, P.settings.inviteMessage),
       hashtag: s.hashtag ?? undefined,
       contactEmail: s.contactEmail ?? undefined,
@@ -151,6 +164,8 @@ async function loadContent(lang: Lang): Promise<SiteContent> {
     },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     gallery: (d.gallery ?? []).map((g: any, i: number) => ({ id: g.id, caption: g.caption, ...toImg(g.image, rotate(P.gallery, i)) })),
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    album: (d.album ?? []).filter((g: any) => g.image?.asset).map((g: any) => ({ id: g.id, caption: g.caption, ...toImg(g.image, P.settings.heroImage) })),
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     outfits: (d.outfits ?? []).map((o: any) => ({ id: o.id, title: o.title ?? '', note: o.note ?? undefined, image: toImg(o.image, P.settings.heroImage) })),
     // eslint-disable-next-line @typescript-eslint/no-explicit-any

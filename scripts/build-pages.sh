@@ -7,7 +7,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 export PAGES_BASE_PATH="${PAGES_BASE_PATH:-/wedding-website}"
-SERVER_ONLY=(proxy.ts "app/(gate)" app/api app/studio app/dashboard app/plan "app/(site)/rsvp/actions.ts" "app/(site)/photos/actions.ts" "app/(site)/icon.tsx" "app/(site)/opengraph-image.tsx" "app/(es)/es/icon.tsx" "app/(es)/es/opengraph-image.tsx" components/dashboard "app/(site)/[slug]/page.tsx" "app/(es)/es/[slug]/page.tsx")
+SERVER_ONLY=(proxy.ts "app/(gate)" app/api app/studio app/dashboard app/plan app/media "app/(site)/guestbook/actions.ts" "app/(site)/rsvp/actions.ts" "app/(site)/photos/actions.ts" "app/(site)/icon.tsx" "app/(site)/opengraph-image.tsx" "app/(es)/es/icon.tsx" "app/(es)/es/opengraph-image.tsx" components/dashboard "app/(site)/[slug]/page.tsx" "app/(es)/es/[slug]/page.tsx")
 
 if [ "${CI:-}" != "true" ]; then
   # Local run: put the server-only files back afterwards
@@ -18,8 +18,9 @@ if [ "${CI:-}" != "true" ]; then
   trap 'git checkout -- "${SERVER_ONLY[@]}"; rm -f app/\(site\)/{icon,opengraph-image}.png app/\(es\)/es/{icon,opengraph-image}.png; rm -rf .next' EXIT
 fi
 
-rm -rf proxy.ts "app/(gate)" app/api app/studio app/dashboard app/plan components/dashboard .next out
+rm -rf proxy.ts "app/(gate)" app/api app/studio app/dashboard app/plan app/media components/dashboard .next out
 cp preview/rsvp-actions.demo.ts "app/(site)/rsvp/actions.ts"
+cp preview/guestbook-actions.demo.ts "app/(site)/guestbook/actions.ts"
 cp preview/photos-actions.demo.ts "app/(site)/photos/actions.ts"
 # "instant" only exists with Cache Components, which a static export can't use
 for page in "app/(site)/[slug]/page.tsx" "app/(es)/es/[slug]/page.tsx"; do

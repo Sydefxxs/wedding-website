@@ -35,6 +35,7 @@ export function spanishRecords(d: any) {
   each('faqs', 'faq')
   each('registry', 'registryLink')
   each('gallery', 'galleryImage')
+  each('album', 'albumPhoto')
   each('outfits', 'outfit')
   each('quiz', 'quizQuestion')
   each('pages', 'page')

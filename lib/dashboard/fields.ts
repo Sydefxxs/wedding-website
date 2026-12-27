@@ -24,7 +24,7 @@ export type Field = {
   initial?: string | number | boolean
 }
 
-export type Kind = 'siteSettings' | 'event' | 'storyMoment' | 'person' | 'faq' | 'registryLink' | 'galleryImage' | 'page' | 'outfit' | 'quizQuestion' | PrivateType
+export type Kind = 'siteSettings' | 'event' | 'storyMoment' | 'person' | 'faq' | 'registryLink' | 'galleryImage' | 'albumPhoto' | 'page' | 'outfit' | 'quizQuestion' | PrivateType
 
 const text = (name: string, label: string, o: Partial<Field> = {}): Field => ({ name, label, type: 'text', max: 200, ...o })
 const area = (name: string, label: string, o: Partial<Field> = {}): Field => ({ name, label, type: 'area', max: 4000, ...o })
@@ -161,6 +161,34 @@ const BASE_SECTIONS: Section[] = [
     view: '/gallery',
     collection: {
       kind: 'galleryImage', singular: 'photo', titleField: 'caption', ordered: true,
+      fields: [photo('image', 'Photo', { required: true }), text('caption', 'Caption'), { name: 'hidden', label: 'Hide from guests', type: 'toggle' }],
+    },
+  },
+  {
+    slug: 'guest-book',
+    title: 'Guest book and time capsule',
+    blurb: 'What guests read before they leave you a message, a sealed note or a video. An empty box keeps the wording that’s on the page now.',
+    view: '/guestbook',
+    settings: {
+      fields: [
+        text('guestbookHeading', 'Guest book heading'),
+        area('guestbookIntro', 'Guest book message'),
+        { name: 'guestbookClosed', label: 'Stop new guest book messages', type: 'toggle', hint: 'The ones you approved stay on the page.' },
+        text('capsuleHeading', 'Time capsule heading'),
+        area('capsuleIntro', 'Time capsule message'),
+        { name: 'capsuleClosed', label: 'Stop new time capsule notes', type: 'toggle' },
+        { name: 'clipsClosed', label: 'Stop new video clips', type: 'toggle', hint: 'Videos are on the Share Photos page.' },
+      ],
+    },
+  },
+  {
+    slug: 'album',
+    title: 'Wedding album',
+    blurb: 'Your photographer’s photos, for guests to see and download. Ask for their permission first.',
+    view: '/album',
+    settings: { heading: 'Top of the page', fields: [text('albumHeading', 'Heading'), area('albumIntro', 'Message'), text('albumCredit', 'Photographer credit', { hint: 'For example: Photos by, and their name' })] },
+    collection: {
+      kind: 'albumPhoto', singular: 'photo', titleField: 'caption', ordered: true,
       fields: [photo('image', 'Photo', { required: true }), text('caption', 'Caption'), { name: 'hidden', label: 'Hide from guests', type: 'toggle' }],
     },
   },

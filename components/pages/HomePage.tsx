@@ -23,7 +23,7 @@ export async function HomePage({ lang }: { lang: Lang }) {
       <WeekendList t={t} events={c.events} />
       <StoryTeaser t={t} story={c.story} />
       <GalleryStrip images={c.gallery} />
-      <GuestExtras t={t} quiz={c.quiz.length > 0} />
+      <GuestExtras t={t} quiz={c.quiz.length > 0} guestbook={!c.settings.keepsakes.guestbookClosed} />
       <VenueTeaser t={t} events={c.events} />
     </>
   )

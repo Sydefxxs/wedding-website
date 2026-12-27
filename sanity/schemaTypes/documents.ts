@@ -21,6 +21,7 @@ export const siteSettings = defineType({
     { name: 'home', title: 'Home page' },
     { name: 'rsvp', title: 'RSVP page' },
     { name: 'registry', title: 'Registry page' },
+    { name: 'keepsakes', title: 'Guest book & album' },
     { name: 'photos', title: 'Guest photos' },
     { name: 'colors', title: 'Colors' },
     { name: 'site', title: 'Menu & footer' },
@@ -60,6 +61,17 @@ export const siteSettings = defineType({
     defineField({ name: 'registryHeading', type: 'string', group: 'registry' }),
     defineField({ name: 'registryBody', type: 'text', rows: 3, group: 'registry' }),
     defineField({ name: 'registryImage', type: 'photo', group: 'registry' }),
+
+    defineField({ name: 'guestbookHeading', title: 'Guest book heading', type: 'string', group: 'keepsakes' }),
+    defineField({ name: 'guestbookIntro', title: 'Guest book message', type: 'text', rows: 3, group: 'keepsakes' }),
+    defineField({ name: 'guestbookClosed', title: 'Stop new guest book messages', type: 'boolean', group: 'keepsakes' }),
+    defineField({ name: 'capsuleHeading', title: 'Time capsule heading', type: 'string', group: 'keepsakes' }),
+    defineField({ name: 'capsuleIntro', title: 'Time capsule message', type: 'text', rows: 3, group: 'keepsakes' }),
+    defineField({ name: 'capsuleClosed', title: 'Stop new time capsule notes', type: 'boolean', group: 'keepsakes' }),
+    defineField({ name: 'clipsClosed', title: 'Stop new video clips', type: 'boolean', group: 'keepsakes' }),
+    defineField({ name: 'albumHeading', title: 'Wedding album heading', type: 'string', group: 'keepsakes' }),
+    defineField({ name: 'albumIntro', title: 'Wedding album message', type: 'text', rows: 3, group: 'keepsakes' }),
+    defineField({ name: 'albumCredit', title: 'Wedding album photo credit', type: 'string', group: 'keepsakes' }),
 
     defineField({ name: 'guestUploadsOpen', title: 'Guests can upload photos', type: 'boolean', group: 'photos', initialValue: true }),
     defineField({ name: 'moderateGuestPhotos', title: 'Approve photos before they appear', type: 'boolean', group: 'photos', initialValue: false, description: 'When on, new uploads stay hidden until you untick "Hidden" on them.' }),
@@ -186,6 +198,19 @@ export const registryLink = defineType({
 export const galleryImage = defineType({
   name: 'galleryImage',
   title: 'Gallery photo',
+  type: 'document',
+  fields: [
+    defineField({ name: 'image', type: 'photo', validation: (r) => r.required() }),
+    defineField({ name: 'caption', type: 'string' }),
+    defineField({ name: 'hidden', title: 'Hidden', type: 'boolean', initialValue: false, description: 'Tick to keep it here but off the website.' }),
+    order,
+  ],
+  preview: { select: { title: 'caption', media: 'image' }, prepare: (s) => ({ title: s.title || 'Photo', media: s.media }) },
+})
+
+export const albumPhoto = defineType({
+  name: 'albumPhoto',
+  title: 'Wedding album photo',
   type: 'document',
   fields: [
     defineField({ name: 'image', type: 'photo', validation: (r) => r.required() }),
