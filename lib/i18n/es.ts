@@ -278,6 +278,10 @@ const starterText: Record<string, string> = {
   'Mother of the Bride': 'Mamá de la novia',
   'Father of the Bride': 'Papá de la novia',
 
+  'Hi {name}! It’s {couple}. We’re getting married on {date}, and we would love for you to celebrate with us. You’ll find all the details and the RSVP here: {link}\n\nPlease let us know by {deadline}. We can’t wait to see you!':
+    '¡Hola, {name}! Somos {couple}. Nos casamos el {date} y nos encantaría celebrar contigo. Aquí están todos los detalles y la confirmación: {link}\n\nPor favor, confirma antes del {deadline}. ¡Ya queremos verte!',
+  'Password: {password}': 'Contraseña: {password}',
+
   'When should I RSVP by?': '¿Hasta cuándo puedo confirmar?',
   'Please RSVP by March 1, 2027 so we can give final numbers to our caterer.': 'Confirma antes del 1 de marzo de 2027, por favor, para darle el número final al servicio de comida.',
   'What should I wear?': '¿Qué me pongo?',

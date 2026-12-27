@@ -4,20 +4,22 @@ import { useMemo, useState, useTransition } from 'react'
 import { ChatCircleText, Check, Copy, X } from '@phosphor-icons/react'
 import { inputClass, PageTitle, Panel, smallButton } from '@/components/dashboard/ui'
 import { Button, buttonClass } from '@/components/ui/Button'
-import { fillInvite, INVITE_MESSAGE_MAX, smsHref, type InvitePerson, type InviteStep } from '@/lib/invites'
+import { fillInvite, INVITE_MESSAGE_MAX, smsHref, type InvitePerson, type InviteDetails, type InviteStep } from '@/lib/invites'
+import type { Lang } from '@/lib/i18n'
 import { formatPhone, toE164, type PhoneCountry } from '@/lib/phone'
 import { cn } from '@/lib/utils'
 import { recordInvite, saveInviteMessage } from './actions'
 
 const label = 'block text-[0.95rem] text-ink-2'
 
-type Details = { couple: string; date: string; deadline: string; link: string }
+type Version = { template: string; details: InviteDetails }
 type Target = { phone: string; name: string; guestId?: string }
 type Filter = 'todo' | 'invited' | 'all'
 
 const day = (iso?: string) => (iso ? new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/Chicago' }) : '')
 
-export function InviteDesk({ people, template, details }: { people: InvitePerson[]; template: string; details: Details }) {
+export function InviteDesk({ people, versions, password }: { people: InvitePerson[]; versions: Record<Lang, Version>; password: string }) {
+  const [lang, setLang] = useState<Lang>('en')
   const [typed, setTyped] = useState('')
   const [country, setCountry] = useState<PhoneCountry>('US')
   const [name, setName] = useState('')
@@ -27,10 +29,11 @@ export function InviteDesk({ people, template, details }: { people: InvitePerson
   const [notice, setNotice] = useState<{ text: string; error?: boolean } | null>(null)
   const [pending, start] = useTransition()
 
+  const { template, details } = versions[lang]
   const phone = toE164(typed, country)
   const known = people.find((p) => p.phone && p.phone === phone)
   const target: Target | null = phone ? { phone, name: name.trim() || known?.name || '', guestId: known?.guestId } : null
-  const messageFor = (n: string) => fillInvite(template, { ...details, name: n })
+  const messageFor = (n: string) => fillInvite(template, { ...details, name: n }, lang, password)
 
   const record = (t: Target, step: InviteStep, done?: string) => {
     setNotice(null)
@@ -73,6 +76,16 @@ export function InviteDesk({ people, template, details }: { people: InvitePerson
   return (
     <div>
       <PageTitle title="Text invites" lead="Type a number and your own Messages app opens with the invite written. You press send, so it comes from you." />
+
+      <fieldset className="mb-6 flex flex-wrap items-center gap-3">
+        <legend className="sr-only">Language of the invite</legend>
+        {([['en', 'In English'], ['es', 'En español']] as const).map(([key, text]) => (
+          <label key={key} className={cn(smallButton, 'cursor-pointer has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-primary', lang === key && 'border-primary text-gold')}>
+            <input type="radio" name="invite-lang" checked={lang === key} onChange={() => setLang(key)} className="sr-only" />
+            {lang === key && <Check aria-hidden size={18} weight="light" />} {text}
+          </label>
+        ))}
+      </fieldset>
 
       <div className="grid items-start gap-6 lg:grid-cols-2">
         <Panel title="Invite someone">
@@ -142,7 +155,7 @@ export function InviteDesk({ people, template, details }: { people: InvitePerson
           </div>
         </Panel>
 
-        <MessageEditor key={template} template={template} preview={(t) => fillInvite(t, { ...details, name: target?.name || name || 'Tía Rosa' })} />
+        <MessageEditor key={lang + template} lang={lang} template={template} hasPassword={Boolean(password)} preview={(t) => fillInvite(t, { ...details, name: target?.name || name || 'Tía Rosa' }, lang, password)} />
       </div>
 
       <section aria-labelledby="invite-list" className="mt-12">
@@ -172,7 +185,7 @@ export function InviteDesk({ people, template, details }: { people: InvitePerson
         ) : (
           <ul className="mt-6 border-t border-line">
             {shown.map((p) => (
-              <PersonRow key={p.key} person={p} href={p.phone ? smsHref(p.phone, messageFor(p.name)) : undefined} pending={pending} onRecord={record} />
+              <PersonRow key={p.key} person={p} href={p.phone ? smsHref(p.phone, messageFor(p.name)) : undefined} spanish={lang === 'es'} pending={pending} onRecord={record} />
             ))}
           </ul>
         )}
@@ -205,7 +218,7 @@ function SentQuestion({ target, pending, onAnswer }: { target: Target; pending: 
   )
 }
 
-function PersonRow({ person: p, href, pending, onRecord }: { person: InvitePerson; href?: string; pending: boolean; onRecord: (t: Target, s: InviteStep, done?: string) => void }) {
+function PersonRow({ person: p, href, spanish, pending, onRecord }: { person: InvitePerson; href?: string; spanish: boolean; pending: boolean; onRecord: (t: Target, s: InviteStep, done?: string) => void }) {
   const who = p.name || (p.phone ? formatPhone(p.phone) : 'Unnamed guest')
   const target = p.phone ? { phone: p.phone, name: p.name, guestId: p.guestId } : null
   const state = p.replied ? 'Replied' : p.status === 'sent' ? `Invited ${day(p.at)}` : p.status === 'opened' ? 'Not confirmed as sent' : p.phone ? 'Not invited yet' : 'No phone number'
@@ -225,7 +238,7 @@ function PersonRow({ person: p, href, pending, onRecord }: { person: InvitePerso
           {p.status === 'sent' && <button type="button" disabled={pending} className={cn(smallButton, 'text-ink-2')} onClick={() => onRecord(target, 'undo', p.guestId ? `${who} is back on your list to invite.` : `${who} was removed from this list.`)}>Undo<span className="sr-only"> invite to {who}</span></button>}
           <a href={href} onClick={() => onRecord(target, 'opened')} className={cn(smallButton, 'text-primary')}>
             <ChatCircleText aria-hidden size={20} weight="light" />
-            {p.status === 'none' ? 'Text invite' : 'Text again'}<span className="sr-only"> to {who}</span>
+            {p.status === 'none' ? 'Text invite' : 'Text again'}{spanish && ' in Spanish'}<span className="sr-only"> to {who}</span>
           </a>
         </div>
       )}
@@ -233,7 +246,7 @@ function PersonRow({ person: p, href, pending, onRecord }: { person: InvitePerso
   )
 }
 
-function MessageEditor({ template, preview }: { template: string; preview: (t: string) => string }) {
+function MessageEditor({ lang, template, hasPassword, preview }: { lang: Lang; template: string; hasPassword: boolean; preview: (t: string) => string }) {
   const [editing, setEditing] = useState(false)
   const [text, setText] = useState(template)
   const [error, setError] = useState<string | null>(null)
@@ -242,7 +255,7 @@ function MessageEditor({ template, preview }: { template: string; preview: (t: s
   const save = () => {
     setError(null)
     start(async () => {
-      const r = await saveInviteMessage(text).catch(() => ({ ok: false as const, error: 'We couldn’t save that. Please check your connection and try again.' }))
+      const r = await saveInviteMessage(text, lang).catch(() => ({ ok: false as const, error: 'We couldn’t save that. Please check your connection and try again.' }))
       if (r.ok) setEditing(false)
       else setError(r.error)
     })
@@ -250,10 +263,11 @@ function MessageEditor({ template, preview }: { template: string; preview: (t: s
 
   return (
     <Panel title="What they’ll get">
-      <p className="text-lg break-words whitespace-pre-line">{preview(text)}</p>
+      <p lang={lang} className="text-lg break-words whitespace-pre-line">{preview(text)}</p>
+      {hasPassword && <p className="mt-3 text-sm text-ink-2">Your site password is on, so it’s added at the end.</p>}
       {editing ? (
         <div className="mt-8">
-          <label htmlFor="invite-message" className={label}>Your wording</label>
+          <label htmlFor="invite-message" className={label}>Your wording{lang === 'es' && ' in Spanish'}</label>
           <textarea id="invite-message" rows={7} maxLength={INVITE_MESSAGE_MAX} value={text} onChange={(e) => setText(e.target.value)} aria-describedby="invite-message-hint" className={cn(inputClass, 'mt-2')} />
           <p id="invite-message-hint" className="mt-2 text-sm text-ink-2">{'{name}, {couple}, {date}, {deadline} and {link} are filled in for you.'}</p>
           {error && <p role="alert" className="mt-2 text-error">{error}</p>}

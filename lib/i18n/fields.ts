@@ -3,7 +3,7 @@
  * (tagline → taglineEs). One list drives the Sanity schema, the dashboard forms and what the /es pages show.
  */
 export const SPANISH_FIELDS: Record<string, readonly string[]> = {
-  siteSettings: ['tagline', 'introEyebrow', 'introHeading', 'introBody', 'rsvpHeading', 'rsvpIntro', 'rsvpYesHeading', 'rsvpYesMessage', 'rsvpNoHeading', 'rsvpNoMessage', 'registryHeading', 'registryBody', 'footerNote', 'photoCredit', 'bannerText', 'dayHeading', 'dayMessage', 'thanksHeading', 'thanksMessage', 'wearHeading', 'wearIntro', 'wearYes', 'wearNo', 'wearColors', 'quizIntro'],
+  siteSettings: ['tagline', 'introEyebrow', 'introHeading', 'introBody', 'rsvpHeading', 'rsvpIntro', 'rsvpYesHeading', 'rsvpYesMessage', 'rsvpNoHeading', 'rsvpNoMessage', 'inviteMessage', 'registryHeading', 'registryBody', 'footerNote', 'photoCredit', 'bannerText', 'dayHeading', 'dayMessage', 'thanksHeading', 'thanksMessage', 'wearHeading', 'wearIntro', 'wearYes', 'wearNo', 'wearColors', 'quizIntro'],
   outfit: ['title', 'note'],
   quizQuestion: ['question', 'answerA', 'answerB', 'answerC', 'note'],
   event: ['name', 'attire', 'description'],
