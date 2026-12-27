@@ -82,8 +82,10 @@ export async function saveEntry(kind: Kind, id: string | null, values: Values): 
     }
     if (Object.keys(c.errors).length) return { ok: false, error: 'Please check the highlighted boxes.', fields: c.errors }
     const set: Record<string, unknown> = { ...c.set, ...derived(kind, c.set) }
-    if (kind === 'event' && c.unset.length === 0 && set.start && set.end && String(set.end) <= String(set.start)) {
-      return { ok: false, error: 'Please check the highlighted boxes.', fields: { end: 'This has to be after the start.' } }
+    if (kind === 'event' && (set.start || set.end) && !c.unset.includes('end')) {
+      const now = id ? await writeClient.fetch<{ start?: string; end?: string } | null>(`*[_id == $id][0]{ start, end }`, { id }) : null
+      const [start, end] = [set.start ?? now?.start, set.end ?? now?.end].map((d) => (d ? Date.parse(String(d)) : NaN))
+      if (end <= start) return { ok: false, error: 'Please check the highlighted boxes.', fields: { end: 'This has to be after the start.' } }
     }
     // A reply that says no never counts toward the caterer's total
     if (kind === 'rsvp' && set.attending === false) Object.assign(set, { adults: 0, children: 0, plusOnes: 0 })
