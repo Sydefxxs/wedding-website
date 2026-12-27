@@ -121,6 +121,7 @@ async function main() {
     rsvpNoMessage: s.rsvp.noMessage,
     rsvpMaxParty: s.rsvp.maxParty,
     rsvpPlusOnes: s.rsvp.plusOnes,
+    ...s.keepsakes,
     inviteMessage: s.inviteMessage,
     hashtag: s.hashtag,
     contactEmail: s.contactEmail,

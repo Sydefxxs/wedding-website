@@ -54,7 +54,7 @@ export function CollectionEditor({ collection: c, items, search, filters, empty,
   const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null)
   const [busy, setBusy] = useState('')
   const files = useRef<HTMLInputElement>(null)
-  const grid = c.kind === 'galleryImage'
+  const grid = c.kind === 'galleryImage' || c.kind === 'albumPhoto'
 
   const q = plain(query.trim())
   const shown = list.filter((i) => i.id === open || ((!filter || i.group === filter) && (!q || plain([i.title, i.subtitle, i.detail].join(' ')).includes(q))))

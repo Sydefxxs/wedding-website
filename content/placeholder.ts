@@ -55,6 +55,17 @@ export const placeholderContent: SiteContent = {
       maxParty: 12,
       plusOnes: true,
     },
+    keepsakes: {
+      guestbookHeading: 'Leave us a few words',
+      guestbookIntro: 'A wish, a memory, some advice. Write it or say it out loud, and we’ll keep it forever.',
+      guestbookClosed: false,
+      capsuleHeading: 'A note for our first anniversary',
+      capsuleIntro: 'Write us something to open on our first anniversary. We won’t read it until then.',
+      capsuleClosed: false,
+      clipsClosed: false,
+      albumHeading: 'Our wedding day',
+      albumIntro: 'The photos from our photographer. Tap one to see it bigger, or download them all.',
+    },
     inviteMessage:
       'Hi {name}! It’s {couple}. We’re getting married on {date}, and we would love for you to celebrate with us. You’ll find all the details and the RSVP here: {link}\n\nPlease let us know by {deadline}. We can’t wait to see you!',
     hashtag: '#ArathAndRuby',
@@ -173,6 +184,8 @@ export const placeholderContent: SiteContent = {
     ],
   },
 
+  // Filled after the wedding
+  album: [],
   // Added in the dashboard: photo examples for What to wear, and our quiz questions
   outfits: [],
   quiz: [],

@@ -10,7 +10,7 @@ import { Photo } from '@/components/ui/Photo'
 /** The home page from the morning after the wedding. */
 export async function ThankYouPage({ lang }: { lang: Lang }) {
   const t = tr(lang)
-  const { settings: s, gallery } = await getContent(lang)
+  const { settings: s, gallery, album } = await getContent(lang)
   const tall = s.thanks.image.height > s.thanks.image.width
   return (
     <>
@@ -23,6 +23,8 @@ export async function ThankYouPage({ lang }: { lang: Lang }) {
             <p className="mt-8 font-display text-h3 italic text-gold-light">{t('With love,')} {s.partnerOne} &amp; {s.partnerTwo}</p>
             <div className="mt-10 flex flex-wrap gap-4">
               <ButtonLink href="/photos">{t('See everyone’s photos')}</ButtonLink>
+              {album.length > 0 && <ButtonLink href="/album" variant="secondary" arrow={false}>{t('Wedding album')}</ButtonLink>}
+              {!s.keepsakes.guestbookClosed && <ButtonLink href="/guestbook" variant="secondary" arrow={false}>{t('Sign the guest book')}</ButtonLink>}
               <ButtonLink href="/story" variant="secondary" arrow={false}>{t('Our Story')}</ButtonLink>
             </div>
           </Reveal>
