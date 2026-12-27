@@ -72,7 +72,8 @@ How it's connected, in case it ever needs fixing:
 | Edit any text or photo | `/studio` → the matching section |
 | See RSVPs + download a spreadsheet | `/studio` → **RSVPs** tab at the top |
 | Guest photos (hide any) | `/studio` → **Guest photos** |
-| Approval / upload code / close uploads | `/studio` → Site Settings → **Guest photos** |
+| Approval / close uploads | `/studio` → Site Settings → **Guest photos** |
+| Upload code | `/studio` → Private → **Photo upload code** |
 
 ### Privacy defaults
 - Search engines are told not to list the site.

@@ -60,7 +60,6 @@ export const siteSettings = defineType({
 
     defineField({ name: 'guestUploadsOpen', title: 'Guests can upload photos', type: 'boolean', group: 'photos', initialValue: true }),
     defineField({ name: 'moderateGuestPhotos', title: 'Approve photos before they appear', type: 'boolean', group: 'photos', initialValue: false, description: 'When on, new uploads stay hidden until you untick "Hidden" on them.' }),
-    defineField({ name: 'guestUploadCode', title: 'Upload code (optional)', type: 'string', group: 'photos', description: 'If set, guests must type this code to upload — print it on table cards. Leave empty for no code.' }),
     defineField({
       name: 'colors',
       title: 'Site colors',
@@ -213,6 +212,17 @@ export const page = defineType({
 })
 
 /* ── Private ── */
+/** Site Settings can be read by anyone through the Sanity API, so secrets live here (ID: settings.private). */
+export const privateSettings = defineType({
+  name: 'privateSettings',
+  title: 'Photo upload code',
+  type: 'document',
+  fields: [
+    defineField({ name: 'guestUploadCode', title: 'Upload code (optional)', type: 'string', description: 'If set, guests must type this code to upload — print it on table cards. Leave empty for no code.' }),
+  ],
+  preview: { prepare: () => ({ title: 'Photo upload code' }) },
+})
+
 export const guest = defineType({
   name: 'guest',
   title: 'Guest list entry',
