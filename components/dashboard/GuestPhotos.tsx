@@ -17,7 +17,7 @@ const TABS = [
   { state: 'hidden', label: 'Hidden' },
 ] as const
 
-const DONE = { show: 'Guests can see them now.', hide: 'Hidden. Guests can’t see them any more.', delete: 'Deleted for good.', gallery: 'Added to your Gallery page.' }
+const DONE = { show: 'Guests can see them now.', hide: 'Hidden. They’re off the website, your Gallery page included.', delete: 'Deleted for good, from your Gallery page too.', gallery: 'Added to your Gallery page.' }
 
 export function GuestPhotos({ photos }: { photos: OwnerGuestPhoto[] }) {
   const router = useRouter()
@@ -32,7 +32,8 @@ export function GuestPhotos({ photos }: { photos: OwnerGuestPhoto[] }) {
 
   const run = async (what: keyof typeof DONE) => {
     setBusy(true)
-    const res = await setGuestPhotos(chosen, what).catch(() => null)
+    let res: Awaited<ReturnType<typeof setGuestPhotos>> | null = { ok: true }
+    for (let i = 0; i < chosen.length && res?.ok; i += 100) res = await setGuestPhotos(chosen.slice(i, i + 100), what).catch(() => null)
     setBusy(false)
     setNotice(res?.ok ? { ok: true, text: DONE[what] } : { ok: false, text: res?.error ?? 'That didn’t work. Please check your connection and try again.' })
     if (res?.ok) setPicked([])
@@ -67,11 +68,11 @@ export function GuestPhotos({ photos }: { photos: OwnerGuestPhoto[] }) {
             )}
           </div>
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-4 lg:grid-cols-4">
-            {shown.map((p) => {
+            {shown.map((p, i) => {
               const on = picked.includes(p.id)
               return (
                 <li key={p.id}>
-                  <button type="button" aria-pressed={on} aria-label={`Photo from ${p.name || 'a guest'}${p.caption ? `, ${p.caption}` : ''}`} onClick={() => setPicked(on ? picked.filter((x) => x !== p.id) : [...picked, p.id])} className={cn('relative block w-full border-2', on ? 'border-primary' : 'border-transparent')}>
+                  <button type="button" aria-pressed={on} aria-label={`Photo ${i + 1} from ${p.name || 'a guest'}${p.caption ? `, ${p.caption}` : ''}`} onClick={() => setPicked(on ? picked.filter((x) => x !== p.id) : [...picked, p.id])} className={cn('relative block w-full border-2', on ? 'border-primary' : 'border-transparent')}>
                     <Photo image={toImg(p.url)} sizes="(min-width: 1024px) 240px, 45vw" className="aspect-square w-full" />
                     <span aria-hidden className={cn('absolute top-2 right-2 grid size-7 place-items-center rounded-full border border-white', on ? 'border-primary bg-primary text-primary-ink' : 'bg-night/60')}>{on && <Check size={16} weight="bold" />}</span>
                   </button>

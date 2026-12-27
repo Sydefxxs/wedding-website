@@ -85,6 +85,11 @@ test('totals: a newer reply replaces the older one, and guests are matched', () 
   assert.deepEqual(s.status, { g1: 'yes', g2: 'no', g3: 'waiting' })
 })
 
+test('the newest answer decides a family’s status', () => {
+  const s = summarize([{ _id: '2', name: 'Luis', household: 'L', attending: false, guest: { _ref: 'g' } }, { _id: '1', name: 'Ana', household: 'L', attending: true, adults: 1, guest: { _ref: 'g' } }], [{ _id: 'g', household: 'Lopez' }])
+  assert.equal(s.status.g, 'no')
+})
+
 test('spreadsheets: formulas are defused, phones are kept, pasted rows are read', () => {
   assert.equal(toCsv([['=HYPERLINK("x")', '+1 956 555 0123', '-1+1']]), '\ufeff"\'=HYPERLINK(""x"")","+1 956 555 0123","\'-1+1"')
   assert.deepEqual(parseGuestRows('Family,Names,Phone\n"Lopez, Sr.",Ana; Luis,956 555 0123\r\n\nSolo'), [

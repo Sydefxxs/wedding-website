@@ -8,6 +8,7 @@ import { COLOR_FIELDS, contrast, isHex, type ColorKey } from '@/lib/colors'
 import { COLOR_SETS } from '@/lib/dashboard/color-sets'
 import { cn } from '@/lib/utils'
 import { smallButton } from './ui'
+import { useUnsaved } from './unsaved'
 
 type Colors = Record<ColorKey, string>
 const ORIGINAL = Object.fromEntries(COLOR_FIELDS.map((f) => [f.key, f.default])) as Colors
@@ -43,12 +44,7 @@ export function ColorEditor({ saved }: { saved: Partial<Colors> }) {
     if (root) for (const f of COLOR_FIELDS) for (const v of f.vars) root.style.setProperty(v, colors[f.key])
   }
   useEffect(paint)
-  useEffect(() => {
-    if (!dirty) return
-    const warn = (e: BeforeUnloadEvent) => e.preventDefault()
-    window.addEventListener('beforeunload', warn)
-    return () => window.removeEventListener('beforeunload', warn)
-  }, [dirty])
+  useUnsaved(dirty)
 
   const change = (next: Partial<Colors>) => { setColors((c) => ({ ...c, ...next })); setNotice(null) }
   const save = async () => {
@@ -106,9 +102,9 @@ export function ColorEditor({ saved }: { saved: Partial<Colors> }) {
         </div>
         <iframe ref={frame} src={page} onLoad={paint} title="Preview of the website with these colors" className="h-[55vh] w-full border border-line lg:h-[65vh]" />
         <div className="mt-4 space-y-4">
-          {problems.length > 0 && <ul className="space-y-1 text-warning">{problems.map((p) => <li key={p[2]}>{p[2]}</li>)}</ul>}
+          <div role="status">{problems.length > 0 && <ul className="space-y-1 text-warning">{problems.map((p) => <li key={p[2]}>{p[2]}</li>)}</ul>}</div>
           <div className="flex flex-wrap items-center gap-3">
-            <Button type="button" disabled={!dirty || busy} onClick={save}>{busy ? 'Saving…' : 'Save colors'}</Button>
+            <Button type="button" disabled={!dirty || busy} onClick={save}>{busy ? 'Saving…' : problems.length ? 'Save anyway' : 'Save colors'}</Button>
             {dirty && <button type="button" className={smallButton} onClick={() => { setTyping({}); setColors(base); setNotice(null) }}>Undo changes</button>}
             <p role="status" className={notice ? (notice.ok ? 'text-success' : 'text-error') : 'text-ink-2'}>{notice?.text ?? (dirty ? 'Only you see this until you save.' : '')}</p>
           </div>

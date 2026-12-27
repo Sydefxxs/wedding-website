@@ -1,5 +1,7 @@
 # Editing the site ourselves
 
+**The easy way: open `/dashboard` on the website and sign in.** It edits text, photos, colors, the guest list and RSVPs. `/studio`, described below, is the advanced editor for the same content.
+
 Once Phase 2 is live, everything is editable at **`yourdomain.com/studio`** — works on phone too.
 
 ## Common edits
