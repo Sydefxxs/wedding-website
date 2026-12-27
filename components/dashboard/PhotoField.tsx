@@ -1,6 +1,6 @@
 'use client'
 
-import { useId, useRef, useState } from 'react'
+import { createContext, use, useId, useRef, useState } from 'react'
 import { ImageSquare, UploadSimple } from '@phosphor-icons/react'
 import { listPhotos, uploadPhoto } from '@/app/dashboard/actions'
 import { Photo } from '@/components/ui/Photo'
@@ -26,11 +26,15 @@ export async function sendPhoto(file: File): Promise<{ photo: PhotoValue } | { e
   return res.ok ? { photo: res.photo } : { error: res.error }
 }
 
+/** Tells the form around a photo field that an upload is running. */
+export const UploadingContext = createContext<(on: boolean) => void>(() => {})
+
 const step = (n: number) => Math.min(1, Math.max(0, Math.round(n * 100) / 100))
 
 export function PhotoField({ value, required, onChange }: { value: PhotoValue | null; required?: boolean; onChange: (v: PhotoValue | null) => void }) {
   const id = useId()
   const file = useRef<HTMLInputElement>(null)
+  const setUploading = use(UploadingContext)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [library, setLibrary] = useState<{ assetId: string; url: string }[] | null>(null)
@@ -38,9 +42,11 @@ export function PhotoField({ value, required, onChange }: { value: PhotoValue | 
   const upload = async (f?: File) => {
     if (!f) return
     setBusy(true)
+    setUploading(true)
     setError('')
     const res = await sendPhoto(f)
     setBusy(false)
+    setUploading(false)
     if (file.current) file.current.value = ''
     if ('error' in res) return setError(res.error)
     onChange(res.photo)

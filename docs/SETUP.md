@@ -28,6 +28,15 @@ Everything is built — these steps just create the free accounts and connect th
 
 4. **Deploy**. You get a link like `wedding-website-xxxx.vercel.app`.
 
+### Your dashboard password
+Add one more variable in Vercel (**Settings → Environment Variables**), then redeploy (**Deployments → ⋯ → Redeploy**):
+
+| Name | Value |
+|---|---|
+| `DASHBOARD_PASSWORD` | the password you two will use, at least 12 characters. Don't reuse one from another site, and don't paste it in chat. |
+
+Then open **your-link/dashboard**. Changing this password later signs everybody out.
+
 ## 4. Let the editor run on that link
 In **sanity.io/manage → your project → API → CORS origins → Add**: your Vercel link (e.g. `https://wedding-website-xxxx.vercel.app`), tick **Allow credentials**. Later add your domain the same way.
 
@@ -45,6 +54,14 @@ Without this, edits still show up — just within about an hour instead of secon
 Anyone with the link can RSVP — they type their name, their family name, how many adults and kids are coming and any plus ones, and get a personal thank-you ("The Lopez Family, we can't wait to see you there!"). Change that wording in the Studio under **Site Settings → RSVP page**.
 
 A guest list is only for tracking: fill in `docs/guest-list-template.csv` (one row per family, names separated by `;`) and send it to Claude, or add families by hand in the Studio's **RSVPs** tab. The **RSVPs** tab then shows who hasn't replied yet.
+
+## 7. RSVP confirmation emails (optional, after the domain is connected)
+1. Sign up at **resend.com** (the free plan covers 100 emails a day).
+2. **Domains → Add domain** → your domain, and add the records it shows where you bought the domain.
+3. **API Keys → Create** → copy the key. Keep it private.
+4. In Vercel → Settings → Environment Variables, add `RESEND_API_KEY` (the key) and `RSVP_FROM_EMAIL` (e.g. `rsvp@your-domain.com`), then redeploy.
+
+Guests who leave an email then get a thank-you with every event, the addresses and a calendar file, in the language they used. Replies go to the contact email in Site Settings.
 
 ---
 

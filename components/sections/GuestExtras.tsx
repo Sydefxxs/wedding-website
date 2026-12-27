@@ -4,10 +4,11 @@ import { SiteLink } from '@/lib/i18n/client'
 import { Reveal } from '@/components/motion/Reveal'
 
 /** Links to the smaller pages that aren't in the menu. */
-export function GuestExtras({ t, quiz }: { t: T; quiz: boolean }) {
+export function GuestExtras({ t, quiz, guestbook }: { t: T; quiz: boolean; guestbook: boolean }) {
   const links = [
     { href: '/what-to-wear', title: t('What to wear'), note: t('What our dress code means.') },
     ...(quiz ? [{ href: '/quiz', title: t('How well do you know us?'), note: t('Take our little quiz.') }] : []),
+    ...(guestbook ? [{ href: '/guestbook', title: t('Guest book'), note: t('Leave us a few words, or a note for our first anniversary.') }] : []),
   ]
   return (
     <section className="container-x pt-24 md:pt-40" aria-labelledby="extras">

@@ -11,9 +11,14 @@ Wedding website for **Arath & Ruby Garza — April 24, 2027**. Next.js 16 (App R
 - Sanity webhook → `app/api/revalidate` → `revalidateTag('content', 'max')`.
 - Two deploy targets: **GitHub Pages preview** (static export via `scripts/build-pages.sh`, run by `.github/workflows/pages.yml` on push — strips `app/api`, `app/studio`, swaps in `preview/rsvp-actions.demo.ts` and the PNGs in `preview/`) and the **full site on Vercel**. Any new server-only route or action must be handled in `build-pages.sh`, and local image paths must go through `Photo` (it adds the basePath).
 
+- Owner dashboard: `app/dashboard` + `components/dashboard` + `lib/dashboard`. `lib/dashboard/fields.ts` lists what can be edited; add new editable fields there too.
+
 ## Always
+- Start every dashboard page and server action with `await requireOwner()` (`lib/dashboard/auth.ts`). A layout check alone doesn't protect them.
 - Read `DESIGN.md` before touching UI. Use tokens (CSS vars / Tailwind theme), never raw hex or px values.
 - Don't hard-code copy, names, dates, events or images in components — add a field (type in `lib/types.ts`, schema in `sanity/schemaTypes`, mapping in `lib/content.ts`, starter value in `content/placeholder.ts`, seed in `scripts/seed-sanity.ts`).
+- Every public page exists in English and Spanish: put page bodies in `components/pages/` with a `lang` prop, fixed words through `t('…')` with the Spanish in `lib/i18n/es.ts`, and editable text fields in `lib/i18n/fields.ts`.
+- New top-level public routes are behind `proxy.ts` (site password) automatically; add their slug to `TAKEN` in `app/dashboard/actions.ts`.
 - Images go through `components/ui/Photo.tsx` (`next/image`, `alt`, `sizes`, hotspot → object-position, blur-up).
 - Photos of the couple: strip location data (`npm run add-photo` does it) and keep the photographer's watermark/credit (Roy Esparza Photography).
 - Every animation needs a `prefers-reduced-motion` fallback and must animate only `transform`/`opacity`/`clip-path`.

@@ -33,6 +33,15 @@ Each phase ends with something we can open and react to. Agents/skills reference
 - [x] Sanity project created (ID `8wf6040b`, dataset `production`), keys stored, content seeded
 - [ ] Click-to-edit Visual Editing (Presentation tool)
 
+## Phase 2b — Owner dashboard 🟡
+- [x] `/dashboard` with one password: overview, what's still unfinished
+- [x] Edit every page, menu, photo and color, with a live color preview
+- [x] Guest photos: approve, hide, delete for good, add to our gallery
+- [x] Guest list (with spreadsheet import) and RSVPs (add, edit, totals, CSV)
+- [ ] Set `DASHBOARD_PASSWORD` in Vercel
+- [ ] Text invites
+- [ ] Private plan for the day · to-do list and budget
+
 ## Phase 3 — Pages ✅
 - [x] Home — hero, countdown, intro, the weekend, story collage, gallery strip, travel teaser
 - [x] Our Story — timeline
@@ -58,20 +67,32 @@ Each phase ends with something we can open and react to. Agents/skills reference
 - [x] Guest list CSV import (`npm run import-guests`, preview first)
 - [x] Turn on saving to Sanity
 - [x] Studio RSVPs tab: head count (adults / kids / plus ones), CSV download
-- [ ] Optional: confirmation email (Resend)
+- [x] Confirmation email with the events and a calendar file
+- [ ] Turn it on: `RESEND_API_KEY` and `RSVP_FROM_EMAIL` in Vercel (needs the domain)
 
 ## Phase 5b — Guest photo sharing 🟡
 - [x] `/photos`: guests upload from their phones (shrunk in the browser), shared grid, viewer, download one or all (zip)
 - [x] Editor controls: hide photos, approve-before-showing, optional upload code for table cards, open/close uploads
 - [ ] Saving uploads (needs Sanity + Vercel — `docs/SETUP.md`)
-- [ ] Print table cards with a QR code to `/photos` (+ the upload code if we use one)
+- [x] Table cards with QR codes, ready to print from the dashboard
+- [ ] Print the table cards, after the domain is final
+
+## Phase 5c — Guest extras 🟡
+- [x] Spanish version of every page
+- [x] Envelope that opens on the first visit
+- [x] What to wear page
+- [x] Quiz page
+- [ ] Our quiz questions (dashboard → Website → Quiz)
+- [x] Wedding day home page and thank-you version
+- [x] News banner
+- [x] Important pages work with a weak signal
 
 ## Phase 5c — Guest book, clips, album & keepsakes 🟡
 - [x] `/guestbook`: written and voice messages, plus a time capsule sealed until the first anniversary
 - [x] `/photos`: video clips up to a minute, shrunk to 720p on the guest's phone, location data removed
 - [x] `/album`: the photographer's photos, with one download for all of them
 - [x] Dashboard → **Messages**: approve, keep private or delete · Dashboard → **Keep everything**: one zip of it all
-- [ ] Add Guest Book (and later Wedding Album) to the menu
+- [x] Linked from the home page and the thank-you page (the album once it has photos)
 - [ ] Try a clip and a voice message from a real iPhone and a real Android phone
 - [ ] After the wedding: photographer's OK, then add the album photos
 
@@ -80,7 +101,7 @@ Each phase ends with something we can open and react to. Agents/skills reference
 - [ ] Remaining `[brackets]`: story, wedding party, registry
 - [ ] Remaining photos: venue, wedding party (`swap-placeholder-image` skill)
 - [ ] Ask Roy Esparza for web-size files (and OK to post with credit)
-- [ ] Optional site password
+- [x] Optional site password (dashboard → Site password)
 - [ ] Accessibility + Lighthouse pass (`qa-reviewer` agent, `launch-checklist` skill)
 - [ ] Custom domain
 - [ ] Final proofread by both of us → send the link 🎉

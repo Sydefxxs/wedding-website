@@ -9,7 +9,6 @@ import { ButtonLink } from '@/components/ui/Button'
 import type { CustomSection } from '@/lib/types'
 import { cn } from '@/lib/utils'
 
-
 export async function customPageParams() {
   const { pages } = await getContent()
   return pages.length ? pages.map((p) => ({ slug: p.slug })) : [{ slug: 'things-to-do' }]

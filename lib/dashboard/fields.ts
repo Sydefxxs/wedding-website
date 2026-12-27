@@ -79,12 +79,12 @@ const BASE_SECTIONS: Section[] = [
     view: '/',
     settings: {
       fields: [
-        photo('heroImage', 'Big photo at the top', { hint: 'Tall photos look best here, especially on phones.' }),
+        photo('heroImage', 'Big photo at the top', { required: true, hint: 'Tall photos look best here, especially on phones.' }),
         text('tagline', 'Line under your names'),
         text('introEyebrow', 'Small label above the welcome'),
-        text('introHeading', 'Welcome heading'),
-        area('introBody', 'Welcome message', { hint: 'Leave an empty line to start a new paragraph.' }),
-        photo('introImage', 'Photo beside the welcome'),
+        text('introHeading', 'Welcome heading', { required: true }),
+        area('introBody', 'Welcome message', { required: true, hint: 'Leave an empty line to start a new paragraph.' }),
+        photo('introImage', 'Photo beside the welcome', { required: true }),
       ],
     },
   },
@@ -99,7 +99,7 @@ const BASE_SECTIONS: Section[] = [
         text('partnerTwo', 'First name, right', { required: true, max: 40 }),
         text('lastName', 'Last name', { max: 40 }),
         { name: 'date', label: 'Wedding date and ceremony time', type: 'datetime', required: true, hint: 'Runs the countdown. Also update the times under Schedule.' },
-        text('location', 'City'),
+        text('location', 'City', { required: true }),
         { name: 'rsvpDeadline', label: 'Last day to RSVP', type: 'datetime', required: true, hint: 'The RSVP form closes by itself after this. If you change it, check the FAQ too.' },
         text('hashtag', 'Hashtag', { max: 60 }),
         { name: 'contactEmail', label: 'Email for guest questions', type: 'email' },
@@ -133,7 +133,7 @@ const BASE_SECTIONS: Section[] = [
     view: '/story',
     collection: {
       kind: 'storyMoment', singular: 'moment', titleField: 'title', subtitleField: 'dateLabel', ordered: true,
-      fields: [text('title', 'Title', { required: true }), text('dateLabel', 'When', { hint: 'For example: Summer 2019' }), area('body', 'What happened'), photo('image', 'Photo')],
+      fields: [text('title', 'Title', { required: true }), text('dateLabel', 'When', { hint: 'For example: Summer 2019' }), area('body', 'What happened'), photo('image', 'Photo', { required: true })],
     },
   },
   {
@@ -195,7 +195,7 @@ const BASE_SECTIONS: Section[] = [
     title: 'Registry',
     blurb: 'Gift links and the message above them.',
     view: '/registry',
-    settings: { heading: 'Top of the page', fields: [text('registryHeading', 'Heading'), area('registryBody', 'Message'), photo('registryImage', 'Photo')] },
+    settings: { heading: 'Top of the page', fields: [text('registryHeading', 'Heading', { required: true }), area('registryBody', 'Message'), photo('registryImage', 'Photo', { required: true })] },
     collection: {
       kind: 'registryLink', singular: 'link', titleField: 'name', subtitleField: 'url', ordered: true,
       fields: [text('name', 'Name', { required: true }), { name: 'url', label: 'Web address', type: 'url', required: true }, text('note', 'Short note')],
@@ -218,12 +218,12 @@ const BASE_SECTIONS: Section[] = [
     view: '/rsvp',
     settings: {
       fields: [
-        text('rsvpHeading', 'Heading'),
-        area('rsvpIntro', 'Message above the form'),
-        text('rsvpYesHeading', 'Heading after a yes', { hint: '{family} becomes their family name.' }),
-        area('rsvpYesMessage', 'Thank-you after a yes', { hint: 'You can use {family}, {name}, {count} and {date}.' }),
-        text('rsvpNoHeading', 'Heading after a no'),
-        area('rsvpNoMessage', 'Message after a no'),
+        text('rsvpHeading', 'Heading', { required: true }),
+        area('rsvpIntro', 'Message above the form', { required: true }),
+        text('rsvpYesHeading', 'Heading after a yes', { required: true, hint: '{family} becomes their family name.' }),
+        area('rsvpYesMessage', 'Thank-you after a yes', { required: true, hint: 'You can use {family}, {name}, {count} and {date}.' }),
+        text('rsvpNoHeading', 'Heading after a no', { required: true }),
+        area('rsvpNoMessage', 'Message after a no', { required: true }),
         { name: 'rsvpMaxParty', label: 'Most people in one reply', type: 'number', min: 1, max: 30, required: true },
         { name: 'rsvpPlusOnes', label: 'Ask about plus ones', type: 'toggle' },
       ],
@@ -311,7 +311,7 @@ const BASE_SECTIONS: Section[] = [
         { name: 'nav', label: 'Menu links', type: 'list', required: true, of: { navLink: { label: 'Link', fields: [text('label', 'Text', { required: true, max: 40 }), { name: 'href', label: 'Goes to', type: 'link', required: true, hint: LINK_HINT }] } } },
         text('footerNote', 'Footer note'),
         text('photoCredit', 'Photo credit'),
-        photo('shareImage', 'Photo shown when you text the link'),
+        photo('shareImage', 'Photo shown when you text the link', { required: true }),
       ],
     },
   },
@@ -326,7 +326,7 @@ export const SECTIONS: Section[] = BASE_SECTIONS.map((s) => ({
 export const PHOTO_SETTINGS: Field[] = [
   { name: 'guestUploadsOpen', label: 'Guests can add photos', type: 'toggle' },
   { name: 'moderateGuestPhotos', label: 'I approve photos before anyone sees them', type: 'toggle' },
-  text('guestUploadCode', 'Upload code', { max: 40, hint: 'Optional. Guests must type it to add photos, so you can print it on the table cards.' }),
+  // The upload code joins this list once it's stored privately; siteSettings can be read by anyone
 ]
 
 export const GUESTS: Collection = {

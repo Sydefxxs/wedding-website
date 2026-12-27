@@ -11,6 +11,7 @@ import { cn } from '@/lib/utils'
 import { EntryForm } from './EntryForm'
 import { ConfirmButton, IconButton } from './FieldInput'
 import { sendPhoto, toImg } from './PhotoField'
+import { okToLeave } from './unsaved'
 import { dangerButton, inputClass, smallButton } from './ui'
 
 export type Item = {
@@ -52,8 +53,10 @@ export function CollectionEditor({ collection: c, items, search, filters, empty,
   const grid = c.kind === 'galleryImage' || c.kind === 'albumPhoto'
 
   const q = plain(query.trim())
-  const shown = list.filter((i) => (!filter || i.group === filter) && (!q || plain([i.title, i.subtitle, i.detail].join(' ')).includes(q)))
+  const shown = list.filter((i) => i.id === open || ((!filter || i.group === filter) && (!q || plain([i.title, i.subtitle, i.detail].join(' ')).includes(q))))
   const blank = Object.fromEntries(c.fields.map((f) => [f.name, emptyValue(f)]))
+
+  const toggle = (id: string) => { if (okToLeave()) setOpen(open === id ? null : id) }
 
   const move = (i: number, d: number) => {
     const next = [...list]
@@ -67,11 +70,15 @@ export function CollectionEditor({ collection: c, items, search, filters, empty,
   }
   const remove = async (item: Item) => {
     const res = await deleteEntry(c.kind, item.id).catch(() => null)
-    setNotice(res?.ok ? { ok: true, text: `Deleted “${item.title}”.` } : { ok: false, text: 'That didn’t delete. Please try again.' })
+    setNotice(res?.ok ? { ok: true, text: `Deleted “${item.title}”.` } : { ok: false, text: res?.error ?? 'That didn’t delete. Please try again.' })
     if (res?.ok) setOpen(null)
     router.refresh()
   }
   const toggleHidden = async (item: Item) => {
+    if (open === item.id) { // its open form would keep showing the old setting
+      if (!okToLeave()) return
+      setOpen(null)
+    }
     const hide = item.values.hidden !== true
     const res = await saveEntry(c.kind, item.id, { hidden: hide }).catch(() => null)
     setNotice(res?.ok ? { ok: true, text: hide ? 'Hidden. Guests can’t see that photo any more.' : 'Guests can see that photo again.' } : { ok: false, text: 'That didn’t save. Please try again.' })
@@ -105,7 +112,7 @@ export function CollectionEditor({ collection: c, items, search, filters, empty,
             <input ref={files} type="file" accept="image/*" multiple aria-label="Add photos" className="hidden" onChange={(e) => addMany(e.target.files)} />
           </>
         )}
-        {!grid && <button type="button" className={cn(smallButton, 'border-primary text-gold')} onClick={() => setOpen(open === 'new' ? null : 'new')}>{open === 'new' ? <X aria-hidden size={18} /> : <Plus aria-hidden size={18} />} {open === 'new' ? 'Close' : `Add a ${c.singular}`}</button>}
+        {!grid && <button type="button" className={cn(smallButton, 'border-primary text-gold')} onClick={() => toggle('new')}>{open === 'new' ? <X aria-hidden size={18} /> : <Plus aria-hidden size={18} />} {open === 'new' ? 'Close' : `Add a ${c.singular}`}</button>}
         {children}
         {search && list.length > 5 && <input type="search" aria-label={search} placeholder={search} value={query} onChange={(e) => setQuery(e.target.value)} className={cn(inputClass, 'sm:ml-auto sm:w-64')} />}
       </div>
@@ -138,7 +145,7 @@ export function CollectionEditor({ collection: c, items, search, filters, empty,
               <IconButton label={`Move “${item.title}” ${grid ? 'later' : 'down'}`} disabled={i === list.length - 1} onClick={() => move(i, 1)}><ArrowDown size={18} className={grid ? '-rotate-90' : ''} /></IconButton>
             </>
           )
-          const edit = <button type="button" aria-expanded={isOpen} className={smallButton} onClick={() => setOpen(isOpen ? null : item.id)}>{isOpen ? <X aria-hidden size={18} /> : <PencilSimple aria-hidden size={18} />} {isOpen ? 'Close' : 'Edit'}<span className="sr-only"> “{item.title}”</span></button>
+          const edit = <button type="button" aria-expanded={isOpen} className={smallButton} onClick={() => toggle(item.id)}>{isOpen ? <X aria-hidden size={18} /> : <PencilSimple aria-hidden size={18} />} {isOpen ? 'Close' : 'Edit'}<span className="sr-only"> “{item.title}”</span></button>
           return (
             <li key={item.id} className={cn(grid ? 'min-w-0' : 'py-4', grid && isOpen && 'col-span-full')}>
               {grid ? (

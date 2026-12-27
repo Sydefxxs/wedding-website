@@ -4,6 +4,7 @@ import { writeClient } from '@/sanity/lib/write-client'
 import { assetUrl, toValues, type Values } from './convert'
 import { PHOTO_SETTINGS, SECTIONS, fieldsFor, type Collection, type Field, type Kind } from './fields'
 import type { Guest, Rsvp } from './rsvp-summary'
+import { SITE_PASSWORD_ID, type SitePassword } from '@/lib/site-password'
 import { requireOwner } from './auth'
 
 /** Everything the dashboard reads. Each function checks the sign-in itself, so none can be used by accident without it. */
@@ -52,6 +53,18 @@ export async function getColors(): Promise<Record<string, string>> {
   await requireOwner()
   const c = await writeClient.fetch<Record<string, string> | null>(`*[_id == "siteSettings"][0].colors`)
   return c ?? {}
+}
+
+export async function getOwnerSitePassword(): Promise<SitePassword> {
+  await requireOwner()
+  const p = await writeClient.fetch<Partial<SitePassword> | null>(`*[_id == $id][0]{ on, password }`, { id: SITE_PASSWORD_ID })
+  return { on: p?.on === true, password: p?.password ?? '' }
+}
+
+/** The code guests need to upload photos, wherever it's kept: in the private settings, or still in Site Settings. */
+export async function getUploadCode(): Promise<string> {
+  await requireOwner()
+  return (await writeClient.fetch<string | null>(`coalesce(*[_id == "settings.private"][0].guestUploadCode, *[_id == "siteSettings"][0].guestUploadCode)`))?.trim() ?? ''
 }
 
 export async function getGuestsAndRsvps(): Promise<{ guests: Guest[]; rsvps: Rsvp[] }> {

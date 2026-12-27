@@ -1,12 +1,14 @@
 'use server'
 
 import { updateTag } from 'next/cache'
+import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { isSanityConfigured } from '@/sanity/env'
 import { writeClient } from '@/sanity/lib/write-client'
 import { COLOR_FIELDS, isHex } from '@/lib/colors'
 import { privateId } from '@/lib/private-ids'
-import { requireOwner, signIn, signOut } from '@/lib/dashboard/auth'
+import { isDashboardPassword, requireOwner, signIn, signOut } from '@/lib/dashboard/auth'
+import { MIN_SITE_PASSWORD, SITE_COOKIE, SITE_COOKIE_SECONDS, SITE_PASSWORD_ID, normalizePassword, passValue } from '@/lib/site-password'
 import { derived, normName, toStored, type PhotoValue, type Values } from '@/lib/dashboard/convert'
 import { SECTIONS, fieldsFor, isPrivateKind, type Kind } from '@/lib/dashboard/fields'
 import { parseGuestRows } from '@/lib/dashboard/rsvp-summary'
@@ -51,6 +53,25 @@ const isId = (id: unknown): id is string => typeof id === 'string' && /^[A-Za-z0
 const withDraft = (ids: string[], kind: Kind | 'guestPhoto') =>
   writeClient.fetch<string[]>(`*[_type == $kind && (_id in $ids || _id in $drafts)]._id`, { kind, ids, drafts: ids.map((id) => `drafts.${id}`) }, { perspective: 'raw' })
 
+const FILE_LEFT = 'It’s off the website, but the picture file couldn’t be deleted, so a saved link may still open it. Please tell Claude if this keeps happening.'
+
+const assetsOf = async (ids: string[]) =>
+  (await writeClient.fetch<string[]>(`array::unique(*[_id in $ids].image.asset._ref)`, { ids }, { perspective: 'raw' })).filter(Boolean)
+
+/** Deletes picture files nothing uses any more. Returns how many couldn't be deleted. */
+async function deleteUnused(assets: string[]) {
+  let failed = 0
+  for (const a of assets) {
+    try {
+      if (!(await writeClient.fetch<number>(`count(*[references($a)])`, { a }, { perspective: 'raw' }))) await writeClient.delete(a)
+    } catch (err) {
+      failed++
+      console.error('[dashboard] photo file not deleted', a, err)
+    }
+  }
+  return failed
+}
+
 // Pages already in the site's code, which an extra page would never be able to replace
 const TAKEN = ['story', 'schedule', 'party', 'gallery', 'photos', 'registry', 'faq', 'rsvp', 'dashboard', 'studio', 'api', 'icon', 'opengraph-image', 'es', 'today', 'thank-you', 'what-to-wear', 'quiz', 'enter', 'media', 'guestbook', 'album']
 
@@ -87,8 +108,12 @@ export async function saveEntry(kind: Kind, id: string | null, values: Values): 
       const [start, end] = [set.start ?? now?.start, set.end ?? now?.end].map((d) => (d ? Date.parse(String(d)) : NaN))
       if (end <= start) return { ok: false, error: 'Please check the highlighted boxes.', fields: { end: 'This has to be after the start.' } }
     }
-    // A reply that says no never counts toward the caterer's total
-    if (kind === 'rsvp' && set.attending === false) Object.assign(set, { adults: 0, children: 0, plusOnes: 0 })
+    if (kind === 'rsvp') {
+      const now = { ...(id ? await writeClient.fetch<Record<string, unknown> | null>(`*[_id == $id][0]`, { id }) : null), ...set }
+      if (now.attending && !Number(now.adults) && !Number(now.children) && !Number(now.plusOnes)) {
+        return { ok: false, error: 'Please check the highlighted boxes.', fields: { adults: 'How many people are coming?' } }
+      }
+    }
 
     if (id === null) {
       if (SECTIONS.some((s) => s.collection?.kind === kind && s.collection.ordered)) {
@@ -119,10 +144,13 @@ export async function deleteEntry(kind: Kind, id: string): Promise<SaveResult> {
       if (kind === 'event' && l._type === 'guest') tx.patch(l._id, (p) => p.unset([`events[_ref=="${id}"]`]))
       if (kind === 'guest') tx.patch(l._id, (p) => p.unset(['guest']))
     }
-    for (const x of await withDraft([id], kind)) tx.delete(x)
+    const all = await withDraft([id], kind)
+    const assets = kind === 'galleryImage' ? await assetsOf(all) : []
+    for (const x of all) tx.delete(x)
     await tx.commit()
+    const left = await deleteUnused(assets)
     if (!isPrivateKind(kind)) updateTag('content')
-    return { ok: true }
+    return left ? { ok: false, error: FILE_LEFT } : { ok: true }
   })
 }
 
@@ -163,11 +191,26 @@ export async function importGuests(text: string): Promise<SaveResult & { added?:
   return res.ok ? { ...res, added, skipped } : res
 }
 
+/* ── One password for the whole site ── */
+
+export async function saveSitePassword(on: boolean, typed: string): Promise<SaveResult> {
+  return change(async () => {
+    const password = String(typed ?? '').trim().slice(0, 60)
+    if (on && normalizePassword(password).length < MIN_SITE_PASSWORD) return { ok: false, error: `Please use at least ${MIN_SITE_PASSWORD} letters or numbers.` }
+    if (password && isDashboardPassword(password)) return { ok: false, error: 'That’s your dashboard password. Please pick a different one for guests.' }
+    await writeClient.createOrReplace({ _id: SITE_PASSWORD_ID, _type: 'sitePassword', on: on === true, password })
+    // This phone or computer shouldn't be asked for the password the owner just picked
+    if (on) (await cookies()).set(SITE_COOKIE, passValue(password), { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', maxAge: SITE_COOKIE_SECONDS })
+    return { ok: true }
+  })
+}
+
 /* ── Colors ── */
 
 export async function saveColors(colors: Record<string, string>): Promise<SaveResult> {
   return change(async () => {
     const picked = Object.fromEntries(COLOR_FIELDS.flatMap((f) => (isHex(colors?.[f.key]) && colors[f.key].toLowerCase() !== f.default ? [[f.key, colors[f.key].toLowerCase()]] : [])))
+    await writeClient.createIfNotExists({ _id: 'siteSettings', _type: 'siteSettings' })
     const tx = writeClient.transaction()
     for (const id of await withDraft(['siteSettings'], 'siteSettings')) tx.patch(id, (p) => (Object.keys(picked).length ? p.set({ colors: picked }) : p.unset(['colors'])))
     await tx.commit()
@@ -209,21 +252,21 @@ export async function setGuestPhotos(ids: string[], what: 'show' | 'hide' | 'del
   return change(async () => {
     if (!Array.isArray(ids) || !ids.length || ids.length > 200 || !ids.every(isId)) return { ok: false, error: FAILED }
     const all = await withDraft(ids, 'guestPhoto')
+    // The same picture may have been added to the couple's own Gallery page: it has to leave there too
+    const assets = await assetsOf(all)
+    const twins = what === 'hide' || what === 'delete' ? await writeClient.fetch<string[]>(`*[_type == "galleryImage" && image.asset._ref in $assets]._id`, { assets }, { perspective: 'raw' }) : []
+    let left = 0
 
     if (what === 'show' || what === 'hide') {
       const tx = writeClient.transaction()
       for (const id of all) tx.patch(id, (p) => p.set({ hidden: what === 'hide', reviewedAt: new Date().toISOString() }))
+      for (const id of twins) tx.patch(id, (p) => p.set({ hidden: true }))
       await tx.commit()
     } else if (what === 'delete') {
-      const assets = await writeClient.fetch<string[]>(`array::unique(*[_type == "guestPhoto" && _id in $all].image.asset._ref)`, { all }, { perspective: 'raw' })
       const tx = writeClient.transaction()
-      for (const id of all) tx.delete(id)
+      for (const id of [...all, ...twins]) tx.delete(id)
       await tx.commit()
-      // Then the picture file itself, unless the same picture is used somewhere else
-      for (const a of assets.filter(Boolean)) {
-        const used = await writeClient.fetch<number>(`count(*[references($a)])`, { a }, { perspective: 'raw' })
-        if (!used) await writeClient.delete(a).catch((err) => console.error('[dashboard] photo file not deleted', a, err))
-      }
+      left = await deleteUnused(assets)
     } else if (what === 'gallery') {
       const photos = await writeClient.fetch<{ ref: string; name?: string; caption?: string }[]>(`*[_type == "guestPhoto" && _id in $ids]{ "ref": image.asset._ref, name, caption }`, { ids })
       const have = new Set(await writeClient.fetch<string[]>(`*[_type == "galleryImage"].image.asset._ref`))
@@ -246,7 +289,8 @@ export async function setGuestPhotos(ids: string[], what: 'show' | 'hide' | 'del
       updateTag('content')
     } else return { ok: false, error: FAILED }
 
+    if (twins.length) updateTag('content')
     updateTag('guest-photos')
-    return { ok: true }
+    return left ? { ok: false, error: FILE_LEFT } : { ok: true }
   })
 }

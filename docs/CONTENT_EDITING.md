@@ -1,5 +1,7 @@
 # Editing the site ourselves
 
+**The easy way: open `/dashboard` on the website and sign in.** It edits text, photos, colors, the guest list and RSVPs. `/studio`, described below, is the advanced editor for the same content.
+
 Once Phase 2 is live, everything is editable at **`yourdomain.com/studio`** — works on phone too.
 
 ## Common edits
@@ -20,6 +22,17 @@ Once Phase 2 is live, everything is editable at **`yourdomain.com/studio`** — 
 | See who RSVP'd + head count | **RSVPs** tab at the top (Download spreadsheet) |
 | Change the RSVP thank-you wording | **Site Settings → RSVP page** ({family} = their family name) |
 | Track who hasn't replied (optional) | **RSVPs** tab → *Add a family* (or send Claude a CSV) |
+
+### Guest extras (all in the dashboard)
+| I want to… | Go to |
+|---|---|
+| Show last-minute news on every page | **Website → News, wedding day and after** → tick the banner and write one line |
+| Choose the invitation, wedding day or thank-you home page | Same place (it changes by itself on the date) |
+| Edit the Spanish wording | The "in Spanish" box under each text. Empty = guests see the English |
+| Fill in the dress code | **Website → What to wear** |
+| Add quiz questions | **Website → Quiz** (the page shows up once there's a question) |
+| Ask for one password on the whole site | **Site password** |
+| Print QR cards for the tables | **Table cards** (after the domain is final) |
 
 ## Click-to-edit (Visual Editing)
 Open **Presentation** in Studio: the live site shows on the right — click any text or photo and its field opens on the left. Changes preview instantly; hit **Publish** to make them live.

@@ -211,6 +211,7 @@ const interfaceText: Record<string, string> = {
   // Guest book, voice messages, time capsule, videos, album
   'Guest Book': 'Libro de visitas',
   'Guest book': 'Libro de visitas',
+  'Leave us a few words, or a note for our first anniversary.': 'Déjanos unas palabras, o una nota para nuestro primer aniversario.',
   'From the people we love': 'De la gente que queremos',
   'No messages yet. Yours can be the first.': 'Todavía no hay mensajes. El tuyo puede ser el primero.',
   'How would you like to leave it?': '¿Cómo quieres dejarlo?',
@@ -266,6 +267,25 @@ const interfaceText: Record<string, string> = {
   'That file can’t be used here.': 'Ese archivo no se puede usar aquí.',
   'That’s too long to send. Please try a shorter one.': 'Es demasiado largo para enviarlo. Prueba con uno más corto.',
   'That upload code doesn’t match. Check the card on your table.': 'Ese código no coincide. Revisa la tarjeta de tu mesa.',
+
+  // Password page, confirmation email, table cards, no signal
+  'We sent a copy to {email}.': 'Te enviamos una copia a {email}.',
+  'Your reply': 'Tu respuesta',
+  'Plus ones': 'Acompañantes',
+  'Plans changed? Send it again before {date} and we’ll use your latest answer.': '¿Cambio de planes? Envíala otra vez antes del {date} y usaremos tu última respuesta.',
+  'Open the wedding website': 'Abrir la página de la boda',
+  'We got your RSVP! {couple}, {date}': '¡Recibimos tu confirmación! {couple}, {date}',
+  'We got your reply. {couple}': 'Recibimos tu respuesta. {couple}',
+  'Password': 'Contraseña',
+  'Come in': 'Entrar',
+  'Type the password from your invitation to come in.': 'Escribe la contraseña de tu invitación para entrar.',
+  'That isn’t the password. Check your invitation and try again.': 'Esa no es la contraseña. Revisa tu invitación e inténtalo de nuevo.',
+  'Point your camera at the code and add the photos you take tonight.': 'Apunta tu cámara al código y sube las fotos que tomes esta noche.',
+  Directions: 'Cómo llegar',
+  'What’s next?': '¿Qué sigue?',
+  'Point your camera at the code for tonight’s schedule and directions.': 'Apunta tu cámara al código para ver el horario y cómo llegar.',
+  'Photo code': 'Código para fotos',
+  'No signal right now. This is the last version saved on your phone.': 'No hay señal en este momento. Esta es la última versión guardada en tu teléfono.',
 }
 
 /** The wording the site came with (content/placeholder.ts). Once the couple changes a text, they write its Spanish in the dashboard. */

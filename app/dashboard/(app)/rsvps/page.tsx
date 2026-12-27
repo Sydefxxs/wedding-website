@@ -22,7 +22,7 @@ export default async function RsvpsPage() {
   const current = new Set(s.latest.map((r) => r._id))
   const rows = [
     ['Family', 'Replied by', 'Coming', 'Adults', 'Children', 'Plus ones', 'Total', 'Everyone coming', 'Plus one names', 'Phone', 'Email', 'Song', 'Note', 'Replied on'],
-    ...s.latest.map((r) => [r.household, r.name, r.attending ? 'Yes' : 'No', r.adults ?? 0, r.children ?? 0, r.plusOnes ?? 0, headCount(r), r.guestNames, r.plusOneNames, r.phone, r.email, r.song, r.message, r.submittedAt ? shortStamp(r.submittedAt) : '']),
+    ...s.latest.map((r) => [r.household, r.name, r.attending ? 'Yes' : 'No', ...[r.adults, r.children, r.plusOnes].map((n) => (r.attending ? n ?? 0 : 0)), headCount(r), r.guestNames, r.plusOneNames, r.phone, r.email, r.song, r.message, r.submittedAt ? shortStamp(r.submittedAt) : '']),
     ...s.waiting.map((g) => [g.household, '', 'No reply yet', '', '', '', '', g.members?.join(', '), '', g.phone]),
   ]
   const totals = [
@@ -35,7 +35,7 @@ export default async function RsvpsPage() {
 
   return (
     <>
-      <PageTitle title="RSVPs" lead="Every reply from the website. If someone tells you in person or by phone, add it here yourself.">
+      <PageTitle title="RSVPs" lead="Every reply from the website. If someone tells you in person or by phone, add it here yourself. If a family changes its answer, edit the reply they already have.">
         <DownloadButton name="rsvps" rows={rows} />
       </PageTitle>
       <dl className="mb-8 grid grid-cols-2 gap-x-6 gap-y-5 border-y border-line py-6 sm:grid-cols-5">

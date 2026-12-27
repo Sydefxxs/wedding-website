@@ -28,6 +28,7 @@ export function RsvpForm({ copy, dateLabel, deadlineLabel, couple, contactEmail 
   const [plusOnes, setPlusOnes] = useState(1)
   const [error, setError] = useState<string | null>(null)
   const [demo, setDemo] = useState(false)
+  const [emailedTo, setEmailedTo] = useState('')
   const [pending, start] = useTransition()
 
   const familyName = (familyEdited ? family : familyFromName(name, lang)) || name.trim()
@@ -67,6 +68,7 @@ export function RsvpForm({ copy, dateLabel, deadlineLabel, couple, contactEmail 
       })
       if (!r.ok) return setError(r.error)
       setDemo(Boolean(r.demo))
+      setEmailedTo(r.emailed ? str('email') : '')
       setDone(true)
       window.scrollTo({ top: 0, behavior: 'smooth' })
     })
@@ -80,6 +82,7 @@ export function RsvpForm({ copy, dateLabel, deadlineLabel, couple, contactEmail 
         <h2 className="mt-8 text-h1 text-balance">{fillRsvpCopy(attending ? copy.yesHeading : copy.noHeading, vars, lang)}</h2>
         <p className="text-lead mx-auto mt-6 max-w-lg text-ink-2">{fillRsvpCopy(attending ? copy.yesMessage : copy.noMessage, vars, lang)}</p>
         <p className="mt-8 font-display text-2xl italic text-gold-light">{t('With love,')} {couple}</p>
+        {emailedTo && <p className="mt-6 text-ink-2">{t('We sent a copy to {email}.', { email: emailedTo })}</p>}
         {demo && <p className="mt-6 text-sm text-warning">{t('Preview mode: nothing was saved.')}</p>}
         <div className="mt-10 flex flex-wrap justify-center gap-6">
           {attending && <SiteLink href="/schedule" className="eyebrow link-draw">{t('Schedule & calendar')}</SiteLink>}

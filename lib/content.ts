@@ -85,16 +85,17 @@ async function loadContent(lang: Lang): Promise<SiteContent> {
     settings: {
       partnerOne: pick(s.partnerOne, P.settings.partnerOne),
       partnerTwo: pick(s.partnerTwo, P.settings.partnerTwo),
-      lastName: pick(s.lastName, P.settings.lastName),
+      // Optional wording: empty means the couple took it out, so the starter text must not come back
+      lastName: s.lastName ?? '',
       date: pick(s.date, P.settings.date),
       dateLabel: pick(s.dateLabel, P.settings.dateLabel),
       location: pick(s.location, P.settings.location),
-      tagline: pick(s.tagline, P.settings.tagline),
+      tagline: s.tagline ?? '',
       heroImage: toImg(s.heroImage, P.settings.heroImage),
       shareImage: toImg(s.shareImage, P.settings.shareImage ?? P.settings.heroImage),
       photoCredit: s.photoCredit ?? undefined,
       intro: {
-        eyebrow: pick(s.introEyebrow, P.settings.intro.eyebrow),
+        eyebrow: s.introEyebrow ?? '',
         heading: pick(s.introHeading, P.settings.intro.heading),
         body: pick(s.introBody, P.settings.intro.body),
         image: toImg(s.introImage, P.settings.intro.image),
@@ -126,7 +127,7 @@ async function loadContent(lang: Lang): Promise<SiteContent> {
       hashtag: s.hashtag ?? undefined,
       contactEmail: s.contactEmail ?? undefined,
       nav: s.nav?.length ? s.nav : P.settings.nav,
-      footerNote: pick(s.footerNote, P.settings.footerNote),
+      footerNote: s.footerNote ?? '',
       colors: s.colors ?? undefined,
       banner: (s.bannerOn && s.bannerText) || undefined,
       homeMode: pick(s.homeMode, P.settings.homeMode),
@@ -154,11 +155,11 @@ async function loadContent(lang: Lang): Promise<SiteContent> {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     story: (d.story ?? []).map((m: any, i: number) => ({ ...m, image: toImg(m.image, rotate(P.story, i).image) })),
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    people: (d.people ?? []).map((p: any, i: number) => ({ ...p, image: toImg(p.image, rotate(P.people, i).image) })),
+    people: (d.people ?? []).map((p: any, i: number) => ({ ...p, image: toImg(p.image, { ...rotate(P.people, i).image, alt: '' }) })),
     faqs: d.faqs ?? [],
     registry: {
       heading: pick(s.registryHeading, P.registry.heading),
-      body: pick(s.registryBody, P.registry.body),
+      body: s.registryBody ?? '',
       image: toImg(s.registryImage, P.registry.image),
       links: d.registry ?? [],
     },

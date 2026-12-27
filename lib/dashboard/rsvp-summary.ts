@@ -31,8 +31,9 @@ export function summarize(replies: Rsvp[], guests: Guest[]) {
   })
   const coming = latest.filter((r) => r.attending)
   const sum = (k: 'adults' | 'children' | 'plusOnes') => coming.reduce((n, r) => n + (r[k] ?? 0), 0)
-  const refs = new Map(latest.flatMap((r) => (r.guest?._ref ? [[r.guest._ref, r] as const] : [])))
-  const names = new Map(latest.flatMap((r) => [[key(r.name), r] as const, [key(r.household), r] as const]))
+  const oldestFirst = [...latest].reverse() // so the newest answer wins
+  const refs = new Map(oldestFirst.flatMap((r) => (r.guest?._ref ? [[r.guest._ref, r] as const] : [])))
+  const names = new Map(oldestFirst.flatMap((r) => [[key(r.name), r] as const, [key(r.household), r] as const]))
   const replyFor = (g: Guest) => refs.get(g._id) ?? names.get(key(g.household)) ?? g.members?.map((m) => names.get(key(m))).find(Boolean)
   const status = Object.fromEntries(guests.map((g) => { const r = replyFor(g); return [g._id, r ? (r.attending ? 'yes' : 'no') : 'waiting'] })) as Record<string, 'yes' | 'no' | 'waiting'>
   return {
