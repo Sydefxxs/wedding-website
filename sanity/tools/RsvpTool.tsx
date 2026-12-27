@@ -1,7 +1,8 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { useClient } from 'sanity'
+import { privateId } from '@/lib/private-ids'
 
 type Rsvp = {
   _id: string
@@ -26,6 +27,9 @@ type Rsvp = {
 type Invite = { _id: string; household: string; members: string[] }
 
 const cell: React.CSSProperties = { padding: '8px 12px', borderBottom: '1px solid #e3e3e3', textAlign: 'left', verticalAlign: 'top', fontSize: 14 }
+const input: React.CSSProperties = { display: 'block', marginTop: 4, padding: '8px 12px', border: '1px solid #8a8a8a', borderRadius: 6, fontSize: 14, minWidth: 240 }
+/** Same accent-free form the RSVP lookup uses */
+const searchName = (s: string) => s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').trim().replace(/\s+/g, ' ').toLowerCase()
 const lower = (s?: string) => (s ?? '').trim().toLowerCase()
 
 /** Older replies stored one yes/no per person — turn them into the same shape. */
@@ -43,6 +47,8 @@ export function RsvpTool() {
   const [rsvps, setRsvps] = useState<Rsvp[] | null>(null)
   const [invites, setInvites] = useState<Invite[]>([])
   const [error, setError] = useState<string | null>(null)
+  const [adding, setAdding] = useState(false)
+  const [addError, setAddError] = useState<string | null>(null)
 
   useEffect(() => {
     Promise.all([
@@ -74,6 +80,27 @@ export function RsvpTool() {
   const repliedRefs = new Set(latest.map((r) => r.guest?._ref).filter(Boolean))
   const repliedNames = new Set(latest.flatMap((r) => [lower(r.household), lower(r.name)]))
   const waiting = invites.filter((g) => !repliedRefs.has(g._id) && !repliedNames.has(lower(g.household)) && !g.members?.some((m) => repliedNames.has(lower(m))))
+
+  const addFamily = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    const form = e.currentTarget
+    const fd = new FormData(form)
+    const household = String(fd.get('household') ?? '').trim()
+    const members = String(fd.get('members') ?? '').split(',').map((m) => m.trim()).filter(Boolean)
+    if (!household || !members.length) return setAddError('Add the family name and at least one person.')
+    setAdding(true)
+    setAddError(null)
+    try {
+      const doc = { _id: privateId('guest'), _type: 'guest', household, members, searchNames: members.map(searchName) }
+      await client.create(doc)
+      setInvites((list) => [...list, doc])
+      form.reset()
+    } catch (err) {
+      setAddError(`Couldn’t add them: ${err instanceof Error ? err.message : err}`)
+    } finally {
+      setAdding(false)
+    }
+  }
 
   const downloadCsv = () => {
     const q = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`
@@ -135,6 +162,13 @@ export function RsvpTool() {
               </tbody>
             </table>
           </div>
+          <h2 style={{ fontSize: 18, marginTop: 32 }}>Add a family to the guest list</h2>
+          <form onSubmit={addFamily} style={{ display: 'flex', gap: 16, flexWrap: 'wrap', alignItems: 'flex-end' }}>
+            <label style={{ fontSize: 14 }}>Family name<input name="household" required placeholder="The Lopez Family" style={input} /></label>
+            <label style={{ fontSize: 14 }}>People, separated by commas<input name="members" required placeholder="Ana Lopez, Luis Lopez" style={input} /></label>
+            <button type="submit" disabled={adding} style={{ padding: '10px 18px', borderRadius: 999, border: '1px solid #8a8a8a', background: 'transparent', color: 'inherit', fontWeight: 600, cursor: 'pointer' }}>{adding ? 'Adding…' : 'Add family'}</button>
+          </form>
+          {addError && <p role="alert" style={{ color: '#b3261e' }}>{addError}</p>}
           {waiting.length > 0 && (
             <>
               <h2 style={{ fontSize: 18, marginTop: 32 }}>On your guest list, no reply yet ({waiting.length})</h2>

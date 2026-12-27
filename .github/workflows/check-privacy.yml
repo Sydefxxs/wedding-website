@@ -1,0 +1,32 @@
+# One-click: prove that strangers can't read RSVPs or the guest list.
+# Run it from GitHub → Actions → "Check RSVP privacy" → Run workflow.
+# Saves a test RSVP, tries to read it signed out, then deletes it. Prints counts only, never names.
+name: Check RSVP privacy
+
+on:
+  workflow_dispatch:
+    inputs:
+      move:
+        description: Move existing public RSVPs and guest list entries to private IDs first
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Check
+        env:
+          NEXT_PUBLIC_SANITY_PROJECT_ID: ${{ vars.SANITY_PROJECT_ID }}
+          NEXT_PUBLIC_SANITY_DATASET: production
+          SANITY_API_WRITE_TOKEN: ${{ secrets.SANITY_API_WRITE_TOKEN }}
+        run: npx tsx scripts/check-privacy.ts ${{ inputs.move && '--move' || '' }}

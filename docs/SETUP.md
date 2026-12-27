@@ -44,7 +44,7 @@ Without this, edits still show up — just within about an hour instead of secon
 ## 6. Guest list (optional)
 Anyone with the link can RSVP — they type their name, their family name, how many adults and kids are coming and any plus ones, and get a personal thank-you ("The Lopez Family, we can't wait to see you there!"). Change that wording in the Studio under **Site Settings → RSVP page**.
 
-A guest list is only for tracking: fill in `docs/guest-list-template.csv` (one row per family, names separated by `;`) and send it to Claude, or add families by hand under **Private → Guest list**. The **RSVPs** tab then shows who hasn't replied yet.
+A guest list is only for tracking: fill in `docs/guest-list-template.csv` (one row per family, names separated by `;`) and send it to Claude, or add families by hand in the Studio's **RSVPs** tab. The **RSVPs** tab then shows who hasn't replied yet.
 
 ---
 
@@ -59,6 +59,7 @@ A guest list is only for tracking: fill in `docs/guest-list-template.csv` (one r
 ### Privacy defaults
 - Search engines are told not to list the site.
 - The guest list never reaches the browser; lookups, RSVPs and uploads run on the server.
+- RSVPs and guest list entries are saved under private IDs, so only people signed in to the editor can read them. Check any time: GitHub → Actions → **Check RSVP privacy**.
 - Photos lose their location data before they're stored.
 
 ### For developers

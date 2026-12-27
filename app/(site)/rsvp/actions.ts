@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { isSanityConfigured } from '@/sanity/env'
 import { writeClient } from '@/sanity/lib/write-client'
 import { getContent } from '@/lib/content'
+import { privateId } from '@/lib/private-ids'
 import { partySize, type RsvpInput, type RsvpResult } from '@/lib/rsvp'
 
 const norm = (s: string) => s.normalize('NFKD').replace(/[̀-ͯ]/g, '').trim().replace(/\s+/g, ' ').toLowerCase()
@@ -75,6 +76,7 @@ export async function submitRsvp(input: RsvpInput): Promise<RsvpResult> {
     .catch(() => null)
 
   await writeClient.create({
+    _id: privateId('rsvp'), // the dataset is public: without this ID anyone could read the reply
     _type: 'rsvp',
     ...(guest ? { guest: { _type: 'reference', _ref: guest } } : {}),
     name: d.name,

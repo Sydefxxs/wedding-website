@@ -4,9 +4,13 @@ import { defineConfig } from 'sanity'
 import { structureTool } from 'sanity/structure'
 import { visionTool } from '@sanity/vision'
 import { apiVersion, dataset, projectId } from './sanity/env'
+import { PRIVATE_TYPES } from './lib/private-ids'
 import { schemaTypes } from './sanity/schemaTypes'
 import { structure } from './sanity/structure'
 import { RsvpTool } from './sanity/tools/RsvpTool'
+
+/** The Studio gives new and duplicated documents a public ID, so these are only created by our own code. */
+const isPrivate = (type: string) => (PRIVATE_TYPES as readonly string[]).includes(type)
 
 export default defineConfig({
   basePath: '/studio',
@@ -15,12 +19,14 @@ export default defineConfig({
   dataset,
   schema: {
     types: schemaTypes,
-    // Site Settings is a single document — hide it from "create new"
-    templates: (templates) => templates.filter((t) => t.schemaType !== 'siteSettings'),
+    // Not in "create new": Site Settings is a single document; families are added from the RSVPs tab
+    templates: (templates) => templates.filter((t) => t.schemaType !== 'siteSettings' && !isPrivate(t.schemaType)),
   },
   document: {
-    actions: (actions, ctx) =>
-      ctx.schemaType === 'siteSettings' ? actions.filter((a) => a.action !== 'duplicate' && a.action !== 'delete') : actions,
+    actions: (actions, ctx) => {
+      if (ctx.schemaType === 'siteSettings') return actions.filter((a) => a.action !== 'duplicate' && a.action !== 'delete')
+      return isPrivate(ctx.schemaType) ? actions.filter((a) => a.action !== 'duplicate') : actions
+    },
   },
   plugins: [structureTool({ structure }), visionTool({ defaultApiVersion: apiVersion })],
   tools: (prev) => [...prev, { name: 'rsvps', title: 'RSVPs', component: RsvpTool }],
