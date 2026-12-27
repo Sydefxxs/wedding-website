@@ -12,7 +12,7 @@ const LINKS = [
   { href: '/dashboard/website', label: 'Website', Icon: PencilSimple },
   { href: '/dashboard/colors', label: 'Colors', Icon: Palette },
   { href: '/dashboard/photos', label: 'Guest photos', Icon: Images },
-  { href: '/dashboard/messages', label: 'Messages and videos', Icon: ChatCircleText },
+  { href: '/dashboard/messages', label: 'Messages', Icon: ChatCircleText },
   { href: '/dashboard/guests', label: 'Guest list', Icon: UsersThree },
   { href: '/dashboard/rsvps', label: 'RSVPs', Icon: ListChecks },
   { href: '/dashboard/invites', label: 'Invites', Icon: EnvelopeSimple },

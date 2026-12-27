@@ -77,17 +77,20 @@ export type PublicKeepsake = { id: string; kind: Exclude<KeepsakeKind, 'capsule'
 export async function getKeepsakes(kinds: PublicKeepsake['kind'][]): Promise<PublicKeepsake[]> {
   'use cache'
   cacheTag('keepsakes')
-  cacheLife('hours')
-  if (!isSanityConfigured) return []
+  if (!isSanityConfigured) {
+    cacheLife('max')
+    return []
+  }
   try {
     const docs = await writeClient.fetch<(PublicKeepsake & { _id: string })[]>(
       `*[_type == "keepsake" && state == "shown" && kind in $kinds && kind != "capsule"] | order(createdAt desc)[0...500]{ _id, kind, name, message, seconds, createdAt, "hasPoster": defined(poster) }`,
       { kinds },
     )
+    cacheLife('max')
     return docs.map(({ _id, ...d }) => ({ ...d, id: shortId(_id) }))
   } catch (err) {
     console.error('[keepsakes] could not load', err)
-    cacheLife('seconds')
+    cacheLife('minutes') // long enough that a hiccup while the site is being built doesn't stop the build
     return []
   }
 }
@@ -124,6 +127,7 @@ export function mediaResponse(doc: MediaDoc | null, req: Request) {
   if (range === 'bad') return new Response(null, { status: 416, headers: { ...PRIVATE, 'Content-Range': `bytes */${doc.size}` } })
   const { start, end } = range ?? { start: 0, end: doc.size - 1 }
 
+  let stopped = false
   let n = Math.floor(start / PART_BYTES)
   const last = Math.floor(end / PART_BYTES)
   const body = new ReadableStream<Uint8Array>({
@@ -131,13 +135,16 @@ export function mediaResponse(doc: MediaDoc | null, req: Request) {
       try {
         const from = n * PART_BYTES
         const bytes = await openPart(doc, n)
+        if (stopped) return
         c.enqueue(new Uint8Array(bytes.subarray(Math.max(0, start - from), Math.min(bytes.length, end - from + 1))))
         if (n++ === last) c.close()
       } catch (err) {
         console.error('[keepsakes] could not play', doc._id, err)
-        c.error(err)
+        if (!stopped) c.error(err)
       }
     },
+    // The guest paused, skipped ahead or left the page
+    cancel() { stopped = true },
   }, { highWaterMark: 0 })
 
   return new Response(body, {

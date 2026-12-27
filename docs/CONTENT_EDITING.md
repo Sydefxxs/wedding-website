@@ -13,6 +13,10 @@ Once Phase 2 is live, everything is editable at **`yourdomain.com/studio`** — 
 | Add gallery photos | **Gallery** → drag & drop many at once |
 | Hide a guest photo | **Guest photos** → open it → tick **Hidden** |
 | Approve photos before they show / set an upload code / close uploads | **Site Settings → Guest photos** |
+| Approve, keep private or delete guest book messages, voice messages and clips | **/dashboard → Messages** |
+| Change the guest book, time capsule or album wording, or stop new messages | **/dashboard → Website → Guest book and time capsule**, or **Wedding album** |
+| Add the photographer's photos | **/dashboard → Website → Wedding album** |
+| Save a copy of everything | **/dashboard → Keep everything** (on a computer) |
 | See who RSVP'd + head count | **RSVPs** tab at the top (Download spreadsheet) |
 | Change the RSVP thank-you wording | **Site Settings → RSVP page** ({family} = their family name) |
 | Track who hasn't replied (optional) | **RSVPs** tab → *Add a family* (or send Claude a CSV) |

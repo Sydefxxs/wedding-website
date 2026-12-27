@@ -66,6 +66,15 @@ Each phase ends with something we can open and react to. Agents/skills reference
 - [ ] Saving uploads (needs Sanity + Vercel — `docs/SETUP.md`)
 - [ ] Print table cards with a QR code to `/photos` (+ the upload code if we use one)
 
+## Phase 5c — Guest book, clips, album & keepsakes 🟡
+- [x] `/guestbook`: written and voice messages, plus a time capsule sealed until the first anniversary
+- [x] `/photos`: video clips up to a minute, shrunk to 720p on the guest's phone, location data removed
+- [x] `/album`: the photographer's photos, with one download for all of them
+- [x] Dashboard → **Messages**: approve, keep private or delete · Dashboard → **Keep everything**: one zip of it all
+- [ ] Add Guest Book (and later Wedding Album) to the menu
+- [ ] Try a clip and a voice message from a real iPhone and a real Android phone
+- [ ] After the wedding: photographer's OK, then add the album photos
+
 ## Phase 6 — Polish, privacy & launch
 - [x] City, venue, times, dress code, kids, parking, RSVP deadline, contact email
 - [ ] Remaining `[brackets]`: story, wedding party, registry

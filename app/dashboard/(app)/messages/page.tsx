@@ -30,7 +30,7 @@ export default async function MessagesPage() {
             </ul>
           ) : <p className="text-ink-2">Nobody left a note.</p>
         ) : (
-          <p className="text-ink-2">{capsule.count === 1 ? '1 sealed note is' : `${capsule.count} sealed notes are`} waiting for you. They open here on {longDate(capsule.opensAt)}.</p>
+          <p className="text-ink-2">{!capsule.count ? 'No sealed notes yet. They’ll' : capsule.count === 1 ? '1 sealed note is waiting for you. It will' : `${capsule.count} sealed notes are waiting for you. They’ll`} open here on {longDate(capsule.opensAt)}.</p>
         )}
       </Panel>
     </>

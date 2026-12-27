@@ -164,7 +164,7 @@ const BASE_SECTIONS: Section[] = [
   {
     slug: 'guest-book',
     title: 'Guest book and time capsule',
-    blurb: 'What guests read before they leave you a message, a sealed note or a video.',
+    blurb: 'What guests read before they leave you a message, a sealed note or a video. An empty box keeps the wording that’s on the page now.',
     view: '/guestbook',
     settings: {
       fields: [
@@ -181,7 +181,7 @@ const BASE_SECTIONS: Section[] = [
   {
     slug: 'album',
     title: 'Wedding album',
-    blurb: 'Your photographer’s photos, for guests to see and download.',
+    blurb: 'Your photographer’s photos, for guests to see and download. Ask for their permission first.',
     view: '/album',
     settings: { heading: 'Top of the page', fields: [text('albumHeading', 'Heading'), area('albumIntro', 'Message'), text('albumCredit', 'Photographer credit', { hint: 'For example: Photos by, and their name' })] },
     collection: {
