@@ -20,7 +20,7 @@ Each phase ends with something we can open and react to. Agents/skills reference
 - [x] Lenis smooth scroll + reduced-motion fallback
 - [x] Live preview on GitHub Pages → https://sydefxxs.github.io/wedding-website/ (auto-deploys on push)
 - [x] Full site on Vercel (saved RSVPs, editor) — project `wedding-website`
-- [ ] Custom domain
+- [x] Custom domain → https://arathandruby.com
 
 ## Phase 2 — CMS (make it editable) 🟡
 - [x] Embedded Studio at `/studio`, sidebar organized for us
@@ -83,7 +83,7 @@ Each phase ends with something we can open and react to. Agents/skills reference
 - [ ] Ask Roy Esparza for web-size files (and OK to post with credit)
 - [ ] Optional site password
 - [ ] Accessibility + Lighthouse pass (`qa-reviewer` agent, `launch-checklist` skill)
-- [ ] Custom domain
+- [x] Custom domain → https://arathandruby.com
 - [ ] Final proofread by both of us → send the link 🎉
 
 ---
