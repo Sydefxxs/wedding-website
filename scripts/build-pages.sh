@@ -32,10 +32,12 @@ done
 npx next build
 
 # Static export writes icon/share images under one hashed name but links them under another → copy to the linked names
-for kind in icon opengraph-image; do
-  linked=$(grep -o "${kind}-[a-z0-9]*\.png" out/index.html | head -1 || true)
-  built=$(ls out | grep -E "^${kind}-[a-z0-9]+\.png$" | head -1 || true)
-  if [ -n "$linked" ] && [ -n "$built" ] && [ "$linked" != "$built" ]; then cp "out/$built" "out/$linked"; fi
+for dir in out out/es; do
+  for kind in icon opengraph-image; do
+    linked=$(grep -o "${kind}-[a-z0-9]*\.png" "$dir/index.html" | head -1 || true)
+    built=$(ls "$dir" | grep -E "^${kind}-[a-z0-9]+\.png$" | head -1 || true)
+    if [ -n "$linked" ] && [ -n "$built" ] && [ "$linked" != "$built" ]; then cp "$dir/$built" "$dir/$linked"; fi
+  done
 done
 
 touch out/.nojekyll
