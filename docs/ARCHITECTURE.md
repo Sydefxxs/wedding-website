@@ -42,6 +42,7 @@ wedding-website/
 | `registry` | name, URL, logo |
 | `guest` (private ID: `guest.…`) | full name, household, invited events[], plus-one allowed |
 | `guestPhoto` (private ID: `guestPhoto.…`) | image, shared by, caption, hidden, uploadedAt — uploaded from `/photos` |
+| `invite` (private ID: `invite.…`) | name, phone, openedAt, sentAt, guest ref (weak) — who was texted from `/dashboard/invites` |
 | `rsvp` (private ID: `rsvp.…`) | name, family, attending, adults, children, plus ones (+ names), phone, email, song, message, guest ref, submittedAt |
 | `privateSettings` (one document: `settings.private`) | photo upload code |
 
