@@ -23,8 +23,20 @@ export async function siteMetadata(lang: Lang): Promise<Metadata> {
     description,
     openGraph: { title, description, type: 'website', locale: lang === 'es' ? 'es_US' : 'en_US' },
     twitter: { card: 'summary_large_image', title, description },
-    // Private by default — flip once we decide to let search engines in
+    // Search engines may list only the home page (homeMetadata below); every other page stays out
     robots: { index: false, follow: false },
+  }
+}
+
+/**
+ * The home page is the one page Google may list, so the site can be found by our names.
+ * The free GitHub Pages preview is a copy, so it stays out.
+ */
+export function homeMetadata(lang: Lang): Metadata {
+  if (process.env.NEXT_PUBLIC_BASE_PATH) return {}
+  return {
+    robots: { index: true, follow: true },
+    alternates: { canonical: lang === 'es' ? '/es' : '/', languages: { en: '/', es: '/es', 'x-default': '/' } },
   }
 }
 

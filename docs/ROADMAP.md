@@ -106,6 +106,8 @@ Each phase ends with something we can open and react to. Agents/skills reference
 - [x] Optional site password (dashboard → Site password)
 - [ ] Accessibility + Lighthouse pass (`qa-reviewer` agent, `launch-checklist` skill)
 - [x] Custom domain → https://arathandruby.com
+- [x] Home page can be found on Google; the other pages stay out
+- [ ] Google Search Console: prove we own the domain and ask Google to visit
 - [ ] Final proofread by both of us → send the link 🎉
 
 ---

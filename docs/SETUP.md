@@ -84,7 +84,7 @@ Guests who leave an email then get a thank-you with every event, the addresses a
 | Upload code | `/studio` → Private → **Photo upload code** |
 
 ### Privacy defaults
-- Search engines are told not to list the site.
+- Search engines may list only the home page, in English and Spanish. Every other page tells them to stay out (`homeMetadata` and `siteMetadata` in `components/layout/SiteShell.tsx`). While the site password is on, they can't read the home page either.
 - The guest list never reaches the browser; lookups, RSVPs and uploads run on the server.
 - RSVPs and guest list entries are saved under private IDs, so only people signed in to the editor can read them. Check any time: GitHub → Actions → **Check RSVP privacy**.
 - Photos lose their location data before they're stored.
