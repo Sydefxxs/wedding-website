@@ -55,7 +55,11 @@ async function movePublicRecords() {
   console.log(`Moved ${moved.size} records to private IDs${relinked ? `, relinked ${relinked}` : ''}.`)
 }
 
+/** To test the real form, RSVP on the live site under exactly this name before running the check. It is removed afterwards. */
+const FORM_TEST = 'Privacy Check'
+
 async function check() {
+  const formTests = await editor.fetch<string[]>(`*[_type == "rsvp" && name == $n && household == $n]._id`, { n: FORM_TEST })
   const exposed = await stranger.fetch<number>(`count(*[_type in $types])`, { types: PRIVATE_TYPES })
   const guest = privateId('guest')
   const rsvp = privateId('rsvp')
@@ -75,11 +79,14 @@ async function check() {
     ])
     console.log(`Test records saved: ${saved.length} of 2`)
     console.log(`Test records a stranger can read: ${leaked.length}`)
+    console.log(`Test replies sent through the live form: ${formTests.length}, of which a stranger can read: ${formTests.length ? (await stranger.fetch<unknown[]>(tests, { ids: formTests })).length : 0}`)
     console.log(`Existing RSVPs, guests and guest photos a stranger can read: ${exposed}`)
     if (saved.length !== 2) throw new Error('The test records were not saved.')
     if (leaked.length) throw new Error('A stranger could read the test records.')
   } finally {
-    await editor.transaction().delete(rsvp).delete(guest).commit()
+    const cleanup = editor.transaction().delete(rsvp).delete(guest)
+    formTests.forEach((id) => cleanup.delete(id))
+    await cleanup.commit()
   }
   if (exposed) throw new Error('Some records are still public. Run this again with "move" turned on.')
   console.log('✓ RSVPs, the guest list and guest photo records are private.')
