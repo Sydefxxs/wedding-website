@@ -11,6 +11,10 @@ export const instant = false
 
 const DAY = 86_400_000
 
+const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
+const headline = (s: { adults: number; children: number; plusOnes: number }) =>
+  [count(s.adults, 'adult', 'adults'), count(s.children, 'child', 'children'), count(s.plusOnes, 'plus one', 'plus ones')].join(', ')
+
 export default async function Overview() {
   await requireOwner()
   const [{ guests, rsvps }, photos, todos, { settings }] = await Promise.all([getGuestsAndRsvps(), getOwnerGuestPhotos(), getTodos(), getContent()])
@@ -21,7 +25,7 @@ export default async function Overview() {
   const rsvpDays = Math.ceil((Date.parse(settings.rsvpDeadline) - now) / DAY)
 
   const stats = [
-    { href: '/dashboard/rsvps', value: s.people, label: s.people === 1 ? 'person coming' : 'people coming', note: `${s.adults} adults, ${s.children} children, ${s.plusOnes} plus ones` },
+    { href: '/dashboard/rsvps', value: s.people, label: s.people === 1 ? 'person coming' : 'people coming', note: headline(s) },
     { href: '/dashboard/guests', value: s.waiting.length, label: s.waiting.length === 1 ? 'family hasn’t replied' : 'families haven’t replied', note: guests.length ? `out of ${guests.length} on your list` : 'Your guest list is empty' },
     { href: '/dashboard/photos', value: waitingPhotos || photos.length, label: waitingPhotos ? 'photos to approve' : photos.length === 1 ? 'guest photo' : 'guest photos', note: waitingPhotos ? 'Guests can’t see these yet' : 'Shared by your guests' },
   ]

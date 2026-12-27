@@ -39,10 +39,10 @@ export function ImportGuests() {
   }
 
   return (
-    <div className="mb-8">
+    <>
       <button type="button" aria-expanded={open} className={smallButton} onClick={() => setOpen(!open)}><Table aria-hidden size={18} /> Add many from a spreadsheet</button>
       {open && (
-        <div className="mt-4 space-y-4 border border-line bg-paper-2 p-5 md:p-7">
+        <div className="order-last basis-full space-y-4 border border-line bg-paper-2 p-5 md:p-7">
           <p className="max-w-[65ch] text-ink-2">Copy the rows from your spreadsheet and paste them here. Use three columns: family name, people (separated by ;) and cell phone. The last two can be empty.</p>
           <textarea aria-label="Rows from your spreadsheet" rows={6} className={inputClass} value={text} onChange={(e) => { setText(e.target.value); setNotice(null) }} placeholder="The Lopez Family, Ana Lopez; Luis Lopez, 956 555 0123" />
           <label className={`${smallButton} cursor-pointer has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-primary`}>
@@ -62,6 +62,6 @@ export function ImportGuests() {
           <p role="status" className={notice?.ok ? 'text-success' : 'text-error'}>{notice?.text}</p>
         </div>
       )}
-    </div>
+    </>
   )
 }

@@ -28,7 +28,6 @@ export default async function GuestsPage() {
       <PageTitle title="Guest list" lead="Who you’re inviting, and who still has to answer. Only the two of you can see this.">
         <DownloadButton name="guest-list" rows={[['Family', 'People', 'Cell phone', 'Reply'], ...guests.map((g) => [g.household, g.members?.join('; '), phone(g.phone), STATUS[status[g._id]].text])]} />
       </PageTitle>
-      <ImportGuests />
       <CollectionEditor
         collection={GUESTS}
         search="Search your guests"
@@ -42,7 +41,9 @@ export default async function GuestsPage() {
           badge: STATUS[status[g._id]],
           group: status[g._id],
         }))}
-      />
+      >
+        <ImportGuests />
+      </CollectionEditor>
     </>
   )
 }

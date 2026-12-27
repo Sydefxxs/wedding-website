@@ -2,6 +2,7 @@ import 'server-only'
 import { createHash } from 'node:crypto'
 import { cookies, headers } from 'next/headers'
 import { redirect } from 'next/navigation'
+import { connection } from 'next/server'
 import { isSanityConfigured } from '@/sanity/env'
 import { writeClient } from '@/sanity/lib/write-client'
 import { MIN_PASSWORD, SESSION_COOKIE, SESSION_SECONDS, createSession, passwordMatches, verifySession } from './session'
@@ -16,6 +17,7 @@ export const isDashboardReady = () => password().length >= MIN_PASSWORD
 const signingKey = () => `${password()}\0${process.env.SANITY_API_WRITE_TOKEN ?? ''}`
 
 export async function isOwner() {
+  await connection() // the session's expiry is checked against the clock, so never at build time
   const token = (await cookies()).get(SESSION_COOKIE)?.value
   return isDashboardReady() && verifySession(signingKey(), token)
 }
