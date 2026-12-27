@@ -46,18 +46,14 @@ Anyone with the link can RSVP — they type their name, their family name, how m
 
 A guest list is only for tracking: fill in `docs/guest-list-template.csv` (one row per family, names separated by `;`) and send it to Claude, or add families by hand under **Private → Guest list**. The **RSVPs** tab then shows who hasn't replied yet.
 
-## 7. Your own domain (optional)
-Buying it inside Vercel is simplest: there are no DNS records to set, and the security certificate and renewals are handled for you.
+## 7. Your own domain — done: arathandruby.com
+How it's connected, in case it ever needs fixing:
 
-1. **vercel.com/domains** → search the name → check the first-year **and renewal** price → buy it. Use the same email as your Vercel login, so it's confirmed automatically (otherwise click the link in the confirmation email, or the domain can be suspended).
-2. **Vercel → the project → Settings → Domains → Add Existing** → type the domain. If Vercel suggests `www` too, add both. Then **Edit** the `www` one → **Redirect to** → the version without `www`.
-3. **sanity.io/manage → the project → API → CORS origins → Add** `https://your-domain`, and again for `https://www.your-domain` only if that's your main address. Tick **Allow credentials**. Without this the editor at `/studio` won't load on the new address.
-4. **sanity.io/manage → API → Webhooks**: if there is one, change its URL to `https://your-domain/api/revalidate`.
-5. **Vercel → the project → Environment Variables**: if `NEXT_PUBLIC_SITE_URL` is listed, change it to `https://your-domain`. If it isn't, leave it out; the site picks up the domain by itself, as long as **Enable access to System Environment Variables** is ticked.
-6. **Vercel → Deployments → the latest one → ⋯ → Redeploy**, so the picture shown when the link is texted uses the new address.
-7. Check: open the new address, open `/studio` and sign in, then text yourself the link and look at the preview.
-
-Leave the old `vercel.app` address on, so links already sent keep working. Print QR codes only after the domain works.
+- **Namecheap** (where it was bought, and where it renews) → Domain List → **Manage** → **Advanced DNS**: an `A` record for `@` and a `CNAME` for `www`, both with the values Vercel shows.
+- **Vercel → the project → Settings → Domains**: `arathandruby.com` is the main address, `www.arathandruby.com` redirects to it, and the old `vercel.app` address stays on so earlier links keep working.
+- **sanity.io/manage → API → CORS origins**: `https://arathandruby.com` with **Allow credentials**. Without it the editor at `/studio` won't load.
+- **Sanity webhook**: still uses the `vercel.app` address, which works. If that address is ever redirected or removed, change the webhook to `https://arathandruby.com/api/revalidate`.
+- Link previews read the domain from Vercel when the site is built, so after changing domains, redeploy once.
 
 ---
 
