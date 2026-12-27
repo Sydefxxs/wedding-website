@@ -3,6 +3,7 @@
 import { headers } from 'next/headers'
 import { updateTag } from 'next/cache'
 import { isSanityConfigured } from '@/sanity/env'
+import { PRIVATE_SETTINGS_ID, privateId } from '@/lib/private-ids'
 import { writeClient } from '@/sanity/lib/write-client'
 
 export type UploadResult = { ok: true; demo?: boolean; hidden?: boolean } | { ok: false; error: string }
@@ -38,7 +39,12 @@ export async function uploadGuestPhoto(form: FormData): Promise<UploadResult> {
   if (await tooMany()) return { ok: false, error: 'That’s a lot of photos at once — give it a few minutes and try again.' }
 
   const settings = await writeClient.fetch<{ open?: boolean; code?: string; moderate?: boolean } | null>(
-    `*[_id == "siteSettings"][0]{ "open": guestUploadsOpen, "code": guestUploadCode, "moderate": moderateGuestPhotos }`,
+    `{
+      "open": *[_id == "siteSettings"][0].guestUploadsOpen,
+      "moderate": *[_id == "siteSettings"][0].moderateGuestPhotos,
+      "code": *[_id == $privateSettings][0].guestUploadCode
+    }`,
+    { privateSettings: PRIVATE_SETTINGS_ID },
   )
   if (settings?.open === false) return { ok: false, error: 'Photo uploads are closed right now.' }
   const required = settings?.code?.trim()
@@ -51,6 +57,7 @@ export async function uploadGuestPhoto(form: FormData): Promise<UploadResult> {
     })
     const hidden = Boolean(settings?.moderate)
     await writeClient.create({
+      _id: privateId('guestPhoto'), // hidden photos must not show up in the public dataset
       _type: 'guestPhoto',
       image: { _type: 'image', asset: { _type: 'reference', _ref: asset._id } },
       name: name || undefined,

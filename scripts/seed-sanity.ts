@@ -1,9 +1,11 @@
 /**
  * Copies all starter content + our photos into Sanity, so the Studio opens fully filled in.
- * Safe to re-run: documents use fixed IDs and are replaced, not duplicated.
+ * Safe to re-run: once content is loaded, your edits (and deletions) are kept. A re-run only corrects
+ * starter answers listed in OUTDATED that nobody has edited.
  *
  *   npm run seed                    # content + photos
  *   npm run seed -- --demo-guest    # also adds a "Test Guest" invitation for trying the RSVP
+ *   npm run seed -- --overwrite     # DANGER: replaces everything edited in the Studio with the starter content
  *   npm run seed -- --dry-run       # show what would be written
  *
  * Needs NEXT_PUBLIC_SANITY_PROJECT_ID and SANITY_API_WRITE_TOKEN in .env.local (see docs/SETUP.md).
@@ -16,6 +18,7 @@ import { privateId } from '../lib/private-ids'
 import type { Img } from '../lib/types'
 
 const args = new Set(process.argv.slice(2))
+const OVERWRITE = args.has('--overwrite')
 const DRY = args.has('--dry-run')
 const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID
 const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET || 'production'
@@ -61,9 +64,40 @@ async function photo(img?: Img) {
   }
 }
 
+/** Starter FAQ answers that turned out to be wrong → replaced by the current starter text if still unedited. */
+const OUTDATED: Record<string, string> = {
+  f3: 'Your invitation lists everyone we’ve saved a seat for. When you RSVP, you’ll see exactly who’s included.',
+  f7: 'Tell us on the RSVP form and we’ll make sure you’re taken care of.',
+}
+
+const demoGuest = {
+  _id: privateId('guest', 'demo'), _type: 'guest', household: 'Test Guest', members: ['Test Guest'], searchNames: ['test guest'],
+  events: C.events.map((e, i) => ({ _key: `k${i}`, _type: 'reference', _ref: `event-${e.id}` })),
+}
+
+async function correctOutdated() {
+  const live = await client.fetch<{ _id: string; answer?: string }[]>(`*[_type == "faq"]{ _id, answer }`)
+  let n = 0
+  for (const [id, old] of Object.entries(OUTDATED)) {
+    const doc = live.find((d) => d._id === `faq-${id}`)
+    const answer = C.faqs.find((f) => f.id === id)?.answer
+    if (doc?.answer !== old || !answer) continue
+    if (!DRY) await client.patch(doc._id).set({ answer }).commit()
+    n++
+  }
+  console.log(`${DRY ? '[dry run] would correct' : 'Corrected'} ${n} outdated FAQ answers.`)
+}
+
 const key = (i: number) => `k${i}`
 
 async function main() {
+  if (!OVERWRITE && (await client.fetch<boolean>(`defined(*[_id == "siteSettings"][0]._id)`))) {
+    console.log('Content is already loaded, so your edits were left alone.')
+    await correctOutdated()
+    if (args.has('--demo-guest') && !DRY) await client.createIfNotExists(demoGuest)
+    return
+  }
+
   const s = C.settings
   const docs: Record<string, unknown>[] = []
 
@@ -133,12 +167,7 @@ async function main() {
     }
     docs.push({ _id: `page-${pg.slug}`, _type: 'page', title: pg.title, eyebrow: pg.eyebrow, slug: { _type: 'slug', current: pg.slug }, sections })
   }
-  if (args.has('--demo-guest')) {
-    docs.push({
-      _id: privateId('guest', 'demo'), _type: 'guest', household: 'Test Guest', members: ['Test Guest'], searchNames: ['test guest'],
-      events: C.events.map((e, i) => ({ _key: key(i), _type: 'reference', _ref: `event-${e.id}` })),
-    })
-  }
+  if (args.has('--demo-guest')) docs.push(demoGuest)
 
   const counts = docs.reduce<Record<string, number>>((acc, d) => ((acc[d._type as string] = (acc[d._type as string] ?? 0) + 1), acc), {})
   console.log(`\n${DRY ? '[dry run] would write' : 'Writing'} ${docs.length} documents:`, counts, `| ${uploads} images`)

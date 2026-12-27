@@ -10,6 +10,7 @@ import { structure } from './sanity/structure'
 import { RsvpTool } from './sanity/tools/RsvpTool'
 
 /** The Studio gives new and duplicated documents a public ID, so these are only created by our own code. */
+const SINGLE = ['siteSettings', 'privateSettings']
 const isPrivate = (type: string) => (PRIVATE_TYPES as readonly string[]).includes(type)
 
 export default defineConfig({
@@ -19,12 +20,12 @@ export default defineConfig({
   dataset,
   schema: {
     types: schemaTypes,
-    // Not in "create new": Site Settings is a single document; families are added from the RSVPs tab
-    templates: (templates) => templates.filter((t) => t.schemaType !== 'siteSettings' && !isPrivate(t.schemaType)),
+    // Not in "create new": settings are single documents; families are added from the RSVPs tab
+    templates: (templates) => templates.filter((t) => !SINGLE.includes(t.schemaType) && !isPrivate(t.schemaType)),
   },
   document: {
     actions: (actions, ctx) => {
-      if (ctx.schemaType === 'siteSettings') return actions.filter((a) => a.action !== 'duplicate' && a.action !== 'delete')
+      if (SINGLE.includes(ctx.schemaType)) return actions.filter((a) => a.action !== 'duplicate' && a.action !== 'delete')
       return isPrivate(ctx.schemaType) ? actions.filter((a) => a.action !== 'duplicate') : actions
     },
   },

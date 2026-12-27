@@ -61,9 +61,9 @@ export function RsvpForm({ copy, dateLabel, deadlineLabel, couple, contactEmail 
         song: str('song'),
         message: str('message'),
         website: str('website'),
-      })
+      }).catch(() => ({ ok: false as const, error: 'We couldn’t reach the site. Check your connection and try again; your answers are still here.' }))
       if (!r.ok) return setError(r.error)
-      setDemo(Boolean(r.demo))
+      setDemo('demo' in r && Boolean(r.demo))
       setDone(true)
       window.scrollTo({ top: 0, behavior: 'smooth' })
     })

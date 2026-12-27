@@ -8,7 +8,8 @@ export async function POST(req: NextRequest) {
   try {
     const { isValidSignature, body } = await parseBody<{ _type?: string }>(req, process.env.SANITY_REVALIDATE_SECRET, true)
     if (!isValidSignature) return NextResponse.json({ message: 'Invalid signature' }, { status: 401 })
-    if (body?._type && [...PRIVATE_TYPES, 'dashboardLogin', 'planShare'].includes(body._type)) return NextResponse.json({ skipped: true })
+    // Guest photos have private IDs too, but approved ones are on the website
+    if (body?._type && body._type !== 'guestPhoto' && [...PRIVATE_TYPES, 'dashboardLogin', 'planShare'].includes(body._type)) return NextResponse.json({ skipped: true })
     revalidateTag('content', 'max')
     return NextResponse.json({ revalidated: true, type: body?._type })
   } catch (err) {
