@@ -13,11 +13,12 @@ const SEEN = 'invitation-opened'
 
 /**
  * Runs before the first paint: shows the envelope only on the home page, only the first time.
+ * A link ending in /?invitation always shows it, so the couple can see it again.
  * If the page's code never starts (very old phone, lost signal), the envelope gets out of the way.
  */
 export const envelopeScript = `(function(){try{
 var h=document.documentElement,b=${JSON.stringify(process.env.NEXT_PUBLIC_BASE_PATH ?? '')},p=location.pathname.slice(b.length).replace(/\\/$/,'');
-if((p===''||p==='/es')&&!location.hash&&!localStorage.getItem('${SEEN}')){h.classList.add('envelope-on');
+if((p===''||p==='/es')&&!location.hash&&(/[?&]invitation\\b/.test(location.search)||!localStorage.getItem('${SEEN}'))){h.classList.add('envelope-on');
 setTimeout(function(){if(!window.__envelope)h.classList.remove('envelope-on')},8000)}}catch(e){}})()`
 
 const done = () => document.documentElement.classList.remove('envelope-on', 'envelope-opening')
