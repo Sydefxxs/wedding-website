@@ -4,7 +4,7 @@
  * Everything personal must be created with an ID from this file.
  * https://www.sanity.io/docs/content-lake/ids
  */
-export const PRIVATE_TYPES = ['rsvp', 'guest', 'guestPhoto', 'invite'] as const
+export const PRIVATE_TYPES = ['rsvp', 'guest', 'guestPhoto', 'invite', 'planItem', 'planContact', 'task', 'budgetItem'] as const
 export type PrivateType = (typeof PRIVATE_TYPES)[number]
 
 /** Single document for settings strangers must not see (the photo upload code). Type: privateSettings */

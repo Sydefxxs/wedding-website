@@ -40,7 +40,8 @@ Each phase ends with something we can open and react to. Agents/skills reference
 - [x] Guest list (with spreadsheet import) and RSVPs (add, edit, totals, CSV)
 - [ ] Set `DASHBOARD_PASSWORD` in Vercel
 - [ ] Text invites
-- [ ] Private plan for the day · to-do list and budget
+- [x] Private plan for the day, with phone numbers and a link for family and helpers (`/plan/<key>`)
+- [x] To-do list and budget
 
 ## Phase 3 — Pages ✅
 - [x] Home — hero, countdown, intro, the weekend, story collage, gallery strip, travel teaser

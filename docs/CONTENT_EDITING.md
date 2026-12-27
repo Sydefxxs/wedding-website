@@ -1,6 +1,6 @@
 # Editing the site ourselves
 
-**The easy way: open `/dashboard` on the website and sign in.** It edits text, photos, colors, the guest list and RSVPs. `/studio`, described below, is the advanced editor for the same content.
+**The easy way: open `/dashboard` on the website and sign in.** It edits text, photos, colors, the guest list, RSVPs, your plan for the day, your to-do list and your budget. `/studio`, described below, is the advanced editor for the same content.
 
 Once Phase 2 is live, everything is editable at **`yourdomain.com/studio`** — works on phone too.
 
@@ -15,7 +15,7 @@ Once Phase 2 is live, everything is editable at **`yourdomain.com/studio`** — 
 | Add gallery photos | **Gallery** → drag & drop many at once |
 | Hide a guest photo | **Guest photos** → open it → tick **Hidden** |
 | Approve photos before they show / close uploads | **Site Settings → Guest photos** |
-| Set an upload code | **Private → Photo upload code** |
+| Set an upload code | Dashboard → **Guest photos** → Rules for guest photos |
 | See who RSVP'd + head count | **RSVPs** tab at the top (Download spreadsheet) |
 | Text an invite, or change its wording | **Dashboard → Invites** (opens your own Messages app; you press send) |
 | Change the RSVP thank-you wording | **Site Settings → RSVP page** ({family} = their family name) |
