@@ -33,6 +33,15 @@ Each phase ends with something we can open and react to. Agents/skills reference
 - [x] Sanity project created (ID `8wf6040b`, dataset `production`), keys stored, content seeded
 - [ ] Click-to-edit Visual Editing (Presentation tool)
 
+## Phase 2b — Owner dashboard 🟡
+- [x] `/dashboard` with one password: overview, what's still unfinished
+- [x] Edit every page, menu, photo and color, with a live color preview
+- [x] Guest photos: approve, hide, delete for good, add to our gallery
+- [x] Guest list (with spreadsheet import) and RSVPs (add, edit, totals, CSV)
+- [ ] Set `DASHBOARD_PASSWORD` in Vercel
+- [ ] Text invites
+- [ ] Private plan for the day · to-do list and budget
+
 ## Phase 3 — Pages ✅
 - [x] Home — hero, countdown, intro, the weekend, story collage, gallery strip, travel teaser
 - [x] Our Story — timeline

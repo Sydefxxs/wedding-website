@@ -85,22 +85,23 @@ function Notes({ id, hint, error }: { id: string; hint?: string; error?: string 
   return (
     <>
       {hint && <p id={`${id}-hint`} className="mt-2 text-[0.95rem] text-ink-2">{hint}</p>}
-      {error && <p id={`${id}-error`} className="mt-2 text-error">{error}</p>}
+      {error && <p id={`${id}-error`} data-error tabIndex={-1} className="mt-2 text-error outline-none">{error}</p>}
     </>
   )
 }
 
 /** Brownsville families have numbers on both sides of the river, so the country is a choice, not a guess. */
 function PhoneInput({ common, value, onChange }: { common: object; value: string; onChange: (v: string) => void }) {
-  const mexico = /^\+\s*52/.test(value)
+  const [mexico, setMexico] = useState(/^\+\s*52/.test(value))
+  const send = (number: string, mx: boolean) => onChange(mx && number.trim() ? `+52 ${number}` : number)
   const rest = mexico ? value.replace(/^\+\s*52\s*/, '') : value
   return (
     <div className="flex gap-3">
-      <select aria-label="Country" value={mexico ? 'MX' : 'US'} onChange={(e) => onChange(e.target.value === 'MX' ? `+52 ${rest}` : rest)} className={`${inputClass} !w-auto`}>
+      <select aria-label="Country" value={mexico ? 'MX' : 'US'} onChange={(e) => { const mx = e.target.value === 'MX'; setMexico(mx); send(rest, mx) }} className={`${inputClass} !w-auto`}>
         <option value="US">US +1</option>
         <option value="MX">Mexico +52</option>
       </select>
-      <input {...common} type="tel" value={rest} onChange={(e) => onChange(mexico ? `+52 ${e.target.value}` : e.target.value)} />
+      <input {...common} type="tel" value={rest} onChange={(e) => send(e.target.value, mexico)} />
     </div>
   )
 }
