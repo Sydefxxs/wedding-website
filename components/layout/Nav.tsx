@@ -17,6 +17,8 @@ export function Nav({ links, a, b, dateLabel }: { links: NavLink[]; a: string; b
   const isHome = pathname === '/' || pathname === '/es'
   const other = lang === 'en' ? 'es' : 'en'
   const isCurrent = (href: string) => pathname === localHref(lang, href)
+  // The links sit in the bar on wide screens as long as they fit; otherwise the menu button stays
+  const fits = links.reduce((n, l) => n + l.label.length + 2, 0) <= 80
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
   const menuBtn = useRef<HTMLButtonElement>(null)
@@ -69,14 +71,14 @@ export function Nav({ links, a, b, dateLabel }: { links: NavLink[]; a: string; b
         <div className="container-x flex items-center justify-between gap-6">
           <SiteLink href="/" className="flex items-center gap-3" aria-label={t('Home')}>
             <Monogram a={a} b={b} dark={overHero} className="w-11 text-[2.6rem]" />
-            <span className="hidden eyebrow text-[0.7rem] whitespace-nowrap opacity-80 sm:inline xl:hidden 2xl:inline">{dateLabel}</span>
+            <span className={cn('hidden eyebrow text-[0.7rem] whitespace-nowrap opacity-80 sm:inline', fits && 'xl:hidden')}>{dateLabel}</span>
           </SiteLink>
 
-          <nav aria-label={t('Main')} className="hidden xl:block">
-            <ul className="flex items-center gap-5 whitespace-nowrap 2xl:gap-7">
+          <nav aria-label={t('Main')} className={cn('hidden', fits && 'xl:block')}>
+            <ul className="flex items-center gap-5 whitespace-nowrap">
               {links.map((l) => (
                 <li key={l.href}>
-                  <SiteLink href={l.href} aria-current={isCurrent(l.href) ? 'page' : undefined} className="eyebrow link-draw py-1 text-[0.68rem] tracking-[0.14em] 2xl:text-[0.72rem] 2xl:tracking-[0.2em]">
+                  <SiteLink href={l.href} aria-current={isCurrent(l.href) ? 'page' : undefined} className="eyebrow link-draw py-1 text-[0.68rem] tracking-[0.14em]">
                     {l.label}
                   </SiteLink>
                 </li>
@@ -103,7 +105,7 @@ export function Nav({ links, a, b, dateLabel }: { links: NavLink[]; a: string; b
             <button
               ref={menuBtn}
               type="button"
-              className="relative flex h-10 w-10 items-center justify-center xl:hidden"
+              className={cn('relative flex h-10 w-10 items-center justify-center', fits && 'xl:hidden')}
               aria-expanded={open}
               aria-controls="mobile-menu"
               aria-label={open ? t('Close menu') : t('Open menu')}
@@ -120,7 +122,8 @@ export function Nav({ links, a, b, dateLabel }: { links: NavLink[]; a: string; b
       <div
         id="mobile-menu"
         className={cn(
-          'fixed inset-0 z-40 flex flex-col bg-paper px-6 pt-28 pb-10 transition-[clip-path] duration-700 ease-out-expo xl:hidden',
+          'fixed inset-0 z-40 flex flex-col bg-paper px-6 pt-28 pb-10 transition-[clip-path] duration-700 ease-out-expo',
+          fits && 'xl:hidden',
           open ? '[clip-path:inset(0_0_0_0)]' : 'pointer-events-none [clip-path:inset(0_0_100%_0)]',
         )}
         aria-hidden={!open}

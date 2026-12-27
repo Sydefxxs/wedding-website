@@ -52,7 +52,7 @@ test('Spanish content: dates and starter wording, without touching names, links 
   assert.match(c.events[0].dayLabel, /^Sábado, 24 de abril$/)
   assert.match(c.events[0].timeLabel, /^6:00 p\.\s?m\.$/)
   assert.equal(c.events[0].venue, 'Santa Fe Event Center')
-  assert.equal(c.settings.nav[0].label, 'Nuestra historia')
+  assert.equal(c.settings.nav[0].label, 'Historia')
   assert.equal(c.settings.nav[0].href, '/story')
   assert.equal(JSON.stringify(placeholderContent), before)
   assert.equal(translate('es', 'Not translated yet'), 'Not translated yet')

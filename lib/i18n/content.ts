@@ -42,12 +42,16 @@ export function spanishRecords(d: any) {
   for (const p of d.pages) p.sections = p.sections?.map((s: any) => withSpanishWording(s._type, s))
 }
 
+/** Shorter names for the menu bar, where the full page titles don't fit. */
+const MENU: Record<string, string> = { 'Our Story': 'Historia', 'Wedding Party': 'Cortejo', 'Share Photos': 'Fotos', Registry: 'Regalos' }
+
 /** Last step for every page: starter wording and dates in the guest's language. */
 export function localize(lang: Lang, c: SiteContent): SiteContent {
   if (lang === 'en') return c
   const out = translateDeep(lang, c)
   out.settings.dateLabel = spanishDate(c.settings.date) ?? c.settings.dateLabel
   out.settings.rsvpDeadlineLabel = spanishDate(c.settings.rsvpDeadline) ?? c.settings.rsvpDeadlineLabel
+  out.settings.nav = out.settings.nav.map((l, i) => ({ ...l, label: MENU[c.settings.nav[i].label] ?? l.label }))
   for (const e of out.events) {
     e.dayLabel = upper(spanishDay(e.start) ?? e.dayLabel)
     e.timeLabel = spanishTime(e.start) ?? e.timeLabel
