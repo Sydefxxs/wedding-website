@@ -1,5 +1,6 @@
 import 'server-only'
 import { dataset, projectId } from '@/sanity/env'
+import { PRIVATE_SETTINGS_ID } from '../private-ids'
 import { writeClient } from '@/sanity/lib/write-client'
 import { assetUrl, toValues, type Values } from './convert'
 import { PHOTO_SETTINGS, SECTIONS, fieldsFor, type Collection, type Field, type Kind } from './fields'
@@ -100,7 +101,14 @@ export async function getTodos(): Promise<Todo[]> {
   })
 }
 
-export const photoSettings = () => getSettings(PHOTO_SETTINGS)
+export async function photoSettings(): Promise<Values> {
+  await requireOwner()
+  const { open, secret } = await writeClient.fetch<{ open: Record<string, unknown> | null; secret: Record<string, unknown> | null }>(
+    `{ "open": *[_id == "siteSettings"][0], "secret": *[_id == $id][0] }`,
+    { id: PRIVATE_SETTINGS_ID },
+  )
+  return toValues(PHOTO_SETTINGS, { ...open, guestUploadCode: secret?.guestUploadCode }, urlFor)
+}
 export { fieldsFor }
 
 export async function getPlanning(): Promise<{ tasks: Task[]; costs: Cost[] }> {

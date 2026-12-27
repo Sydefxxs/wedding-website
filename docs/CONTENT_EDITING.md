@@ -15,7 +15,7 @@ Once Phase 2 is live, everything is editable at **`yourdomain.com/studio`** — 
 | Add gallery photos | **Gallery** → drag & drop many at once |
 | Hide a guest photo | **Guest photos** → open it → tick **Hidden** |
 | Approve photos before they show / close uploads | **Site Settings → Guest photos** |
-| Set an upload code | **Private → Photo upload code** |
+| Set an upload code | Dashboard → **Guest photos** → Rules for guest photos |
 | See who RSVP'd + head count | **RSVPs** tab at the top (Download spreadsheet) |
 | Change the RSVP thank-you wording | **Site Settings → RSVP page** ({family} = their family name) |
 | Track who hasn't replied (optional) | **RSVPs** tab → *Add a family* (or send Claude a CSV) |

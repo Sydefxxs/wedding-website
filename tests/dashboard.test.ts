@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import { COLOR_FIELDS, contrast } from '../lib/colors'
 import { COLOR_SETS } from '../lib/dashboard/color-sets'
 import { derived, emptyValue, toStored, toValues, assetUrl } from '../lib/dashboard/convert'
-import { BUDGET, PRIVATE_LISTS, SECTIONS, TASKS, fieldsFor, isPrivateKind } from '../lib/dashboard/fields'
+import { BUDGET, PRIVATE_LISTS, SECRET_SETTINGS, SECTIONS, TASKS, fieldsFor, isPrivateKind } from '../lib/dashboard/fields'
 import { addDays, budgetTotals, byDue, dayText, money, owedOn, starterTasks, today, upcoming } from '../lib/dashboard/planning'
 import { parseGuestRows, summarize, toCsv } from '../lib/dashboard/rsvp-summary'
 import { createSession, SESSION_SECONDS, verifySession } from '../lib/dashboard/session'
@@ -142,4 +142,5 @@ test('to-dos: Brownsville’s today, sorted by date, and only unfinished things 
 test('everything personal gets a hidden ID', () => {
   for (const c of PRIVATE_LISTS) assert.ok(isPrivateKind(c.kind), c.kind)
   for (const s of SECTIONS) if (s.collection) assert.equal(isPrivateKind(s.collection.kind), false)
+  assert.ok(SECRET_SETTINGS.includes('guestUploadCode')) // siteSettings is public: the code must be saved elsewhere
 })

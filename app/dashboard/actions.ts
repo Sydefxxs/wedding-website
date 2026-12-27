@@ -6,10 +6,10 @@ import { isSanityConfigured } from '@/sanity/env'
 import { writeClient } from '@/sanity/lib/write-client'
 import { getContent } from '@/lib/content'
 import { COLOR_FIELDS, isHex } from '@/lib/colors'
-import { privateId } from '@/lib/private-ids'
+import { PRIVATE_SETTINGS_ID, privateId } from '@/lib/private-ids'
 import { requireOwner, signIn, signOut } from '@/lib/dashboard/auth'
 import { derived, normName, toStored, type PhotoValue, type Values } from '@/lib/dashboard/convert'
-import { PRIVATE_LISTS, SECTIONS, fieldsFor, isPrivateKind, type Kind } from '@/lib/dashboard/fields'
+import { PRIVATE_LISTS, SECRET_SETTINGS, SECTIONS, fieldsFor, isPrivateKind, type Kind } from '@/lib/dashboard/fields'
 import { PLAN_SHARE, newPlanKey } from '@/lib/dashboard/plan-share'
 import { starterTasks, today } from '@/lib/dashboard/planning'
 import { parseGuestRows } from '@/lib/dashboard/rsvp-summary'
@@ -51,7 +51,7 @@ const COLLECTIONS: Kind[] = [...SECTIONS.flatMap((s) => s.collection?.kind ?? []
 const isId = (id: unknown): id is string => typeof id === 'string' && /^[A-Za-z0-9][\w.-]{0,127}$/.test(id) && !/^(drafts|versions)\./.test(id)
 
 /** The record and its unpublished Studio copy, so a later Publish in the Studio can't undo a dashboard change. */
-const withDraft = (ids: string[], kind: Kind | 'guestPhoto') =>
+const withDraft = (ids: string[], kind: Kind | 'privateSettings') =>
   writeClient.fetch<string[]>(`*[_type == $kind && (_id in $ids || _id in $drafts)]._id`, { kind, ids, drafts: ids.map((id) => `drafts.${id}`) }, { perspective: 'raw' })
 
 const FILE_LEFT = 'It’s off the website, but the picture file couldn’t be deleted, so a saved link may still open it. Please tell Claude if this keeps happening.'
@@ -83,9 +83,15 @@ export async function saveSettings(values: Values): Promise<SaveResult> {
     const c = toStored(fieldsFor('siteSettings'), values, false)
     if (Object.keys(c.errors).length) return { ok: false, error: 'Please check the highlighted boxes.', fields: c.errors }
     const set = { ...c.set, ...derived('siteSettings', c.set) }
-    await writeClient.createIfNotExists({ _id: 'siteSettings', _type: 'siteSettings' })
+    const isSecret = (name: string) => SECRET_SETTINGS.includes(name)
     const tx = writeClient.transaction()
-    for (const id of await withDraft(['siteSettings'], 'siteSettings')) tx.patch(id, (p) => p.set(set).unset(c.unset))
+    for (const [id, type, mine] of [['siteSettings', 'siteSettings', (n: string) => !isSecret(n)], [PRIVATE_SETTINGS_ID, 'privateSettings', isSecret]] as const) {
+      const put = Object.fromEntries(Object.entries(set).filter(([n]) => mine(n)))
+      const drop = c.unset.filter(mine)
+      if (!Object.keys(put).length && !drop.length) continue
+      await writeClient.createIfNotExists({ _id: id, _type: type })
+      for (const x of await withDraft([id], type)) tx.patch(x, (p) => p.set(put).unset(drop))
+    }
     await tx.commit()
     updateTag('content')
     return { ok: true }

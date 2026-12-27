@@ -226,8 +226,11 @@ export const SECTIONS: Section[] = [
 export const PHOTO_SETTINGS: Field[] = [
   { name: 'guestUploadsOpen', label: 'Guests can add photos', type: 'toggle' },
   { name: 'moderateGuestPhotos', label: 'I approve photos before anyone sees them', type: 'toggle' },
-  // The upload code joins this list once it's stored privately; siteSettings can be read by anyone
+  { name: 'guestUploadCode', label: 'Code guests type to add photos', type: 'text', max: 40, hint: 'Print it on your table cards. Leave it empty and anyone with the link can add photos.' },
 ]
+
+/** Settings strangers must not read. They're saved in their own private record, never in siteSettings. */
+export const SECRET_SETTINGS = ['guestUploadCode']
 
 export const GUESTS: Collection = {
   kind: 'guest', singular: 'family', titleField: 'household', ordered: false,
