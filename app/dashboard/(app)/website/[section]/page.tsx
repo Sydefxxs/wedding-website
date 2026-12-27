@@ -49,7 +49,7 @@ export default async function SectionPage({ params }: Props) {
         <a href={section.view} target="_blank" rel="noreferrer" className={smallButton}><ArrowSquareOut aria-hidden size={18} /> See it on the site</a>
       </PageTitle>
       {s && values && <Panel title={s.heading} className={c ? 'mb-12' : undefined}><EntryForm key={section.slug} kind="siteSettings" fields={s.fields} initial={values} /></Panel>}
-      {c?.kind === 'galleryImage' && <p className="mb-6 max-w-[65ch] text-ink-2">Hiding takes a photo off the website and keeps it here. Someone who already saved the photo’s own link could still open it. To remove the picture itself, choose Edit, then Delete.</p>}
+      {c?.kind === 'galleryImage' && <p className="mb-6 max-w-[65ch] text-ink-2">Hiding takes a photo off the website and keeps it here. Someone who already saved the photo’s own link could still open it. To delete the picture itself, choose Edit, then Delete. A saved link may still work for a while after that.</p>}
       {c && <CollectionEditor collection={c} items={entries.map((e) => toItem(c, e))} empty={`Nothing here yet. Add your first ${c.singular}.`} photoAlt={`Photo of ${partnerOne} and ${partnerTwo}`} />}
     </>
   )

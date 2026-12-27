@@ -100,7 +100,7 @@ test('spreadsheets: formulas are defused, phones are kept, pasted rows are read'
 })
 
 test('ready-made color sets are readable', () => {
-  const pairs = [['text', 'background'], ['text', 'sections'], ['text', 'darkest'], ['softText', 'background'], ['softText', 'sections'], ['gold', 'background'], ['goldLight', 'darkest'], ['buttonText', 'gold'], ['rose', 'sections']]
+  const pairs = [['text', 'background'], ['text', 'sections'], ['text', 'darkest'], ['softText', 'background'], ['softText', 'sections'], ['gold', 'background'], ['goldLight', 'background'], ['goldLight', 'darkest'], ['buttonText', 'gold'], ['rose', 'sections']]
   for (const s of COLOR_SETS.slice(1)) {
     const c = { ...Object.fromEntries(COLOR_FIELDS.map((f) => [f.key, f.default as string])), ...s.colors } as Record<string, string>
     for (const [a, b] of pairs) assert.ok(contrast(c[a], c[b]) >= 4.5, `${s.name}: ${a} on ${b}`)
