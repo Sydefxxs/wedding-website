@@ -7,7 +7,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 export PAGES_BASE_PATH="${PAGES_BASE_PATH:-/wedding-website}"
-SERVER_ONLY=(app/api app/studio app/dashboard app/media "app/(site)/guestbook/actions.ts" "app/(site)/rsvp/actions.ts" "app/(site)/photos/actions.ts" "app/(site)/icon.tsx" "app/(site)/opengraph-image.tsx" "app/(es)/es/icon.tsx" "app/(es)/es/opengraph-image.tsx" components/dashboard)
+SERVER_ONLY=(app/api app/studio app/dashboard app/media "app/(site)/guestbook/actions.ts" "app/(site)/rsvp/actions.ts" "app/(site)/photos/actions.ts" "app/(site)/icon.tsx" "app/(site)/opengraph-image.tsx" "app/(es)/es/icon.tsx" "app/(es)/es/opengraph-image.tsx" "app/(site)/[slug]/page.tsx" "app/(es)/es/[slug]/page.tsx" components/dashboard)
 
 if [ "${CI:-}" != "true" ]; then
   # Local run: put the server-only files back afterwards
@@ -22,6 +22,10 @@ rm -rf app/api app/studio app/dashboard app/media components/dashboard .next out
 cp preview/rsvp-actions.demo.ts "app/(site)/rsvp/actions.ts"
 cp preview/guestbook-actions.demo.ts "app/(site)/guestbook/actions.ts"
 cp preview/photos-actions.demo.ts "app/(site)/photos/actions.ts"
+# "instant" only exists with Cache Components, which a static export can't use
+for page in "app/(site)/[slug]/page.tsx" "app/(es)/es/[slug]/page.tsx"; do
+  sed -i.bak '/^export const instant/d' "$page" && rm -f "$page.bak"
+done
 # Generated images can't render on demand on a static host → use pre-made copies
 # (refresh them from the full site: preview/icon.png, preview/opengraph-image.png)
 for dir in "app/(site)" "app/(es)/es"; do
