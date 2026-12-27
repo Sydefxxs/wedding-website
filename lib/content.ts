@@ -16,7 +16,7 @@ const CONTENT_QUERY = defineQuery(`{
   "people": *[_type == "person"] | order(order asc){ "id": _id, name, role, note, "group": coalesce(group, "padrinos"), image${IMG} },
   "faqs": *[_type == "faq"] | order(order asc){ "id": _id, question, answer },
   "registry": *[_type == "registryLink"] | order(order asc){ "id": _id, name, url, note },
-  "gallery": *[_type == "galleryImage"] | order(order asc){ "id": _id, caption, image${IMG} },
+  "gallery": *[_type == "galleryImage" && hidden != true] | order(order asc){ "id": _id, caption, image${IMG} },
   "pages": *[_type == "page" && defined(slug.current)]{ "slug": slug.current, title, eyebrow, sections[]{ ..., image${IMG} } }
 }`)
 
@@ -47,16 +47,22 @@ const rotate = <T,>(arr: T[], i: number) => arr[i % arr.length]
 export async function getContent(): Promise<SiteContent> {
   'use cache'
   cacheTag('content')
-  cacheLife('max')
 
-  if (!isSanityConfigured) return P
+  if (!isSanityConfigured) {
+    cacheLife('max')
+    return P
+  }
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const d: any = await client.fetch(CONTENT_QUERY).catch((e) => {
     console.error('[content] Sanity fetch failed, using placeholders', e)
     return null
   })
-  if (!d?.settings) return P
+  if (!d?.settings) {
+    cacheLife('minutes') // try again soon instead of keeping the starter content after a hiccup
+    return P
+  }
+  cacheLife('max')
   const s = d.settings
 
   return {

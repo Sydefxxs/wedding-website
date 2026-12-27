@@ -171,6 +171,7 @@ export const galleryImage = defineType({
   fields: [
     defineField({ name: 'image', type: 'photo', validation: (r) => r.required() }),
     defineField({ name: 'caption', type: 'string' }),
+    defineField({ name: 'hidden', title: 'Hidden', type: 'boolean', initialValue: false, description: 'Tick to keep it here but off the website.' }),
     order,
   ],
   preview: { select: { title: 'caption', media: 'image' }, prepare: (s) => ({ title: s.title || 'Photo', media: s.media }) },
@@ -186,6 +187,7 @@ export const guestPhoto = defineType({
     defineField({ name: 'caption', type: 'string' }),
     defineField({ name: 'hidden', title: 'Hidden', type: 'boolean', initialValue: false, description: 'Tick to remove it from the website (it stays here).' }),
     defineField({ name: 'uploadedAt', type: 'datetime', readOnly: true }),
+    defineField({ name: 'reviewedAt', title: 'Checked by us', type: 'datetime', readOnly: true, description: 'Set by the dashboard. Hidden photos without it are waiting for approval.' }),
   ],
   orderings: [{ title: 'Newest', name: 'newest', by: [{ field: 'uploadedAt', direction: 'desc' }] }],
   preview: {
@@ -217,6 +219,7 @@ export const guest = defineType({
   fields: [
     defineField({ name: 'household', title: 'Invitation name', type: 'string', description: 'e.g. "The Lopez Family"', validation: (r) => r.required() }),
     defineField({ name: 'members', title: 'People on this invitation', type: 'array', of: [defineArrayMember({ type: 'string' })], validation: (r) => r.min(1) }),
+    defineField({ name: 'phone', title: 'Cell phone', type: 'string', description: 'With country code, e.g. +19565550123. Used for text invites.' }),
     defineField({ name: 'events', title: 'Invited to', type: 'array', of: [defineArrayMember({ type: 'reference', to: [{ type: 'event' }] })] }),
     defineField({ name: 'searchNames', type: 'array', of: [defineArrayMember({ type: 'string' })], hidden: true, readOnly: true, description: 'Accent-free, lower-cased names for lookup (filled by the guest import).' }),
   ],
