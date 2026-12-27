@@ -146,7 +146,6 @@ const interfaceText: Record<string, string> = {
   Quiz: 'Trivia',
   'How well do you know us?': '¿Qué tanto nos conoces?',
   'Take our little quiz.': 'Contesta nuestra trivia.',
-  'We’re still writing the questions. Come back soon!': 'Todavía estamos escribiendo las preguntas. ¡Vuelve pronto!',
   'Question {n} of {total}': 'Pregunta {n} de {total}',
   'That’s right!': '¡Correcto!',
   'It was “{answer}”.': 'Era «{answer}».',
