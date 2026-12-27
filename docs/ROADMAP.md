@@ -69,6 +69,7 @@ Each phase ends with something we can open and react to. Agents/skills reference
 - [x] Studio RSVPs tab: head count (adults / kids / plus ones), CSV download
 - [x] Confirmation email with the events and a calendar file
 - [ ] Turn it on: `RESEND_API_KEY` and `RSVP_FROM_EMAIL` in Vercel (needs the domain)
+- [x] Text invites from the dashboard: type a number (or pick a family), send from our own phone, see who's been invited
 
 ## Phase 5b — Guest photo sharing 🟡
 - [x] `/photos`: guests upload from their phones (shrunk in the browser), shared grid, viewer, download one or all (zip)

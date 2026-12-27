@@ -55,6 +55,8 @@ export const siteSettings = defineType({
     defineField({ name: 'rsvpMaxParty', title: 'Most people per reply', type: 'number', group: 'rsvp', initialValue: 12, description: 'Adults + children + plus ones. Bigger groups are asked to contact you.', validation: (r) => r.min(1).max(30) }),
     defineField({ name: 'rsvpPlusOnes', title: 'Ask about plus ones', type: 'boolean', group: 'rsvp', initialValue: true }),
 
+    defineField({ name: 'inviteMessage', title: 'Text invite', type: 'text', rows: 5, group: 'rsvp', description: 'The text message you send from the dashboard. You can use {name}, {couple}, {date}, {deadline} and {link}.' }),
+
     defineField({ name: 'registryHeading', type: 'string', group: 'registry' }),
     defineField({ name: 'registryBody', type: 'text', rows: 3, group: 'registry' }),
     defineField({ name: 'registryImage', type: 'photo', group: 'registry' }),
@@ -313,4 +315,21 @@ export const rsvp = defineType({
       subtitle: attending ? `Coming · ${(a ?? 0) + (c ?? 0) + (p ?? 0)} people` : 'Can’t make it',
     }),
   },
+})
+
+export const invite = defineType({
+  name: 'invite',
+  title: 'Text invite',
+  description: 'Who was texted an invite. Filled in by the dashboard.',
+  type: 'document',
+  readOnly: true,
+  fields: [
+    defineField({ name: 'name', type: 'string' }),
+    defineField({ name: 'phone', type: 'string' }),
+    defineField({ name: 'openedAt', title: 'Opened in Messages', type: 'datetime' }),
+    defineField({ name: 'sentAt', title: 'Marked as sent', type: 'datetime' }),
+    // Weak: a family can still be deleted from the guest list after it was invited
+    defineField({ name: 'guest', title: 'Guest list entry', type: 'reference', weak: true, to: [{ type: 'guest' }] }),
+  ],
+  preview: { select: { title: 'name', subtitle: 'phone' } },
 })

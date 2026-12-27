@@ -55,6 +55,8 @@ export const placeholderContent: SiteContent = {
       maxParty: 12,
       plusOnes: true,
     },
+    inviteMessage:
+      'Hi {name}! It’s {couple}. We’re getting married on {date}, and we would love for you to celebrate with us. You’ll find all the details and the RSVP here: {link}\n\nPlease let us know by {deadline}. We can’t wait to see you!',
     hashtag: '#ArathAndRuby',
     contactEmail: 'thegarzas04.24.2027@gmail.com',
     nav: [

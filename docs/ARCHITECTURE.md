@@ -42,6 +42,7 @@ wedding-website/
 | `registry` | name, URL, logo |
 | `guest` (private ID: `guest.…`) | full name, household, invited events[], plus-one allowed |
 | `guestPhoto` | image, shared by, caption, hidden, uploadedAt — uploaded from `/photos` |
+| `invite` (private ID: `invite.…`) | name, phone, openedAt, sentAt, guest ref (weak) — who was texted from `/dashboard/invites` |
 | `rsvp` (private ID: `rsvp.…`) | guest ref, per-event attending, meal, dietary, song, message, submittedAt |
 
 Because pages are a **section builder**, we can add, remove and reorder sections on any page from Studio without code.
