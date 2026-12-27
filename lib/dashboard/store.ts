@@ -3,6 +3,7 @@ import { dataset, projectId } from '@/sanity/env'
 import { writeClient } from '@/sanity/lib/write-client'
 import { assetUrl, toValues, type Values } from './convert'
 import { PHOTO_SETTINGS, SECTIONS, fieldsFor, type Collection, type Field, type Kind } from './fields'
+import { byDue, type Cost, type Task } from './planning'
 import type { Guest, Rsvp } from './rsvp-summary'
 import { requireOwner } from './auth'
 
@@ -14,6 +15,9 @@ export const urlFor = (assetId: string) => assetUrl(assetId, projectId, dataset)
 const ORDER: Partial<Record<Kind, string>> = {
   event: 'start asc',
   page: 'title asc',
+  planItem: 'start asc',
+  planContact: 'name asc',
+  budgetItem: 'name asc',
 }
 
 export async function getSettings(fields: Field[]): Promise<Values> {
@@ -98,3 +102,12 @@ export async function getTodos(): Promise<Todo[]> {
 
 export const photoSettings = () => getSettings(PHOTO_SETTINGS)
 export { fieldsFor }
+
+export async function getPlanning(): Promise<{ tasks: Task[]; costs: Cost[] }> {
+  await requireOwner()
+  const [tasks, costs] = await Promise.all([
+    writeClient.fetch<Task[]>(`*[_type == "task"]{ _id, title, due, who, notes, done }`),
+    writeClient.fetch<Cost[]>(`*[_type == "budgetItem"] | order(name asc){ _id, name, planned, cost, paid, due, notes }`),
+  ])
+  return { tasks: tasks.sort(byDue), costs }
+}

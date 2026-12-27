@@ -34,6 +34,10 @@ type Props = {
   empty: string
   /** starting description for photos added many at once */
   photoAlt?: string
+  /** what a new entry starts with, on top of the usual empty boxes */
+  defaults?: Values
+  /** a toggle field shown as a checkbox on every row, so it can be ticked without opening the entry */
+  tick?: { field: string; label: string }
   children?: ReactNode
 }
 
@@ -41,7 +45,7 @@ const TONES = { good: 'text-success', quiet: 'text-ink-2', warn: 'text-warning' 
 const plain = (s: string) => s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 
 /** A list you can add to, edit, reorder and delete from. Used for every kind of entry, from events to guests. */
-export function CollectionEditor({ collection: c, items, search, filters, empty, photoAlt, children }: Props) {
+export function CollectionEditor({ collection: c, items, search, filters, empty, photoAlt, defaults, tick, children }: Props) {
   const router = useRouter()
   const [list, setList] = useOptimistic(items)
   const [open, setOpen] = useState<string | null>(null) // an ID, or "new"
@@ -54,7 +58,7 @@ export function CollectionEditor({ collection: c, items, search, filters, empty,
 
   const q = plain(query.trim())
   const shown = list.filter((i) => i.id === open || ((!filter || i.group === filter) && (!q || plain([i.title, i.subtitle, i.detail].join(' ')).includes(q))))
-  const blank = Object.fromEntries(c.fields.map((f) => [f.name, emptyValue(f)]))
+  const blank = { ...Object.fromEntries(c.fields.map((f) => [f.name, emptyValue(f)])), ...defaults }
 
   const toggle = (id: string) => { if (okToLeave()) setOpen(open === id ? null : id) }
 
@@ -83,6 +87,18 @@ export function CollectionEditor({ collection: c, items, search, filters, empty,
     const res = await saveEntry(c.kind, item.id, { hidden: hide }).catch(() => null)
     setNotice(res?.ok ? { ok: true, text: hide ? 'Hidden. Guests can’t see that photo any more.' : 'Guests can see that photo again.' } : { ok: false, text: 'That didn’t save. Please try again.' })
     router.refresh()
+  }
+  const setTick = (item: Item, on: boolean) => {
+    if (open === item.id) { // its open form would keep showing the old setting
+      if (!okToLeave()) return
+      setOpen(null)
+    }
+    startTransition(async () => {
+      setList(list.map((x) => (x.id === item.id ? { ...x, values: { ...x.values, [tick!.field]: on } } : x)))
+      const res = await saveEntry(c.kind, item.id, { [tick!.field]: on }).catch(() => null)
+      setNotice(res?.ok ? null : { ok: false, text: res?.error ?? 'That didn’t save. Please try again.' })
+      router.refresh()
+    })
   }
   const addMany = async (picked: FileList | null) => {
     const all = Array.from(picked ?? [])
@@ -160,11 +176,16 @@ export function CollectionEditor({ collection: c, items, search, filters, empty,
               ) : (
                 <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
                   <div className="flex min-w-0 flex-1 basis-60 items-center gap-4">
+                    {tick && (
+                      <label className="grid size-11 shrink-0 cursor-pointer place-items-center">
+                        <input type="checkbox" aria-label={`${tick.label}: ${item.title}`} checked={item.values[tick.field] === true} onChange={(e) => setTick(item, e.target.checked)} className="size-6 accent-primary" />
+                      </label>
+                    )}
                     {item.photo && <Photo image={toImg(item.photo)} sizes="64px" className="size-16 shrink-0" />}
                     <div className="min-w-0">
                       <p className="font-medium break-words">{item.title}{item.badge && <span className={cn('ml-3 font-normal', TONES[item.badge.tone])}>{item.badge.text}</span>}</p>
                       {item.subtitle && <p className="text-[0.95rem] break-words text-ink-2">{item.subtitle}</p>}
-                      {item.detail && <p className="mt-1 max-w-[65ch] text-[0.95rem] break-words">{item.detail}</p>}
+                      {item.detail && <p className="mt-1 max-w-[65ch] text-[0.95rem] break-words whitespace-pre-line">{item.detail}</p>}
                     </div>
                   </div>
                   <div className="flex gap-2">{arrows}{edit}</div>

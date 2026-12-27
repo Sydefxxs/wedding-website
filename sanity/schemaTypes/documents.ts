@@ -266,3 +266,66 @@ export const rsvp = defineType({
     }),
   },
 })
+
+/* Private planning lists, filled in from /dashboard. The Studio shows them, but new ones are made in the dashboard. */
+
+const ownersOnly = defineField({ name: 'ownersOnly', title: 'Leave out of the shared link', type: 'boolean' })
+
+export const planItem = defineType({
+  name: 'planItem',
+  title: 'Day plan step',
+  type: 'document',
+  fields: [
+    defineField({ name: 'title', type: 'string', validation: (r) => r.required() }),
+    defineField({ name: 'start', type: 'datetime', validation: (r) => r.required() }),
+    defineField({ name: 'end', type: 'datetime' }),
+    defineField({ name: 'place', type: 'string' }),
+    defineField({ name: 'who', title: 'Who takes care of it', type: 'string' }),
+    defineField({ name: 'notes', type: 'text' }),
+    ownersOnly,
+  ],
+  preview: { select: { title: 'title', subtitle: 'start' } },
+})
+
+export const planContact = defineType({
+  name: 'planContact',
+  title: 'Day plan contact',
+  type: 'document',
+  fields: [
+    defineField({ name: 'name', type: 'string', validation: (r) => r.required() }),
+    defineField({ name: 'role', type: 'string' }),
+    defineField({ name: 'phone', type: 'string', description: 'With country code, e.g. +19565550123' }),
+    defineField({ name: 'note', type: 'string' }),
+    ownersOnly,
+  ],
+  preview: { select: { title: 'name', subtitle: 'role' } },
+})
+
+export const task = defineType({
+  name: 'task',
+  title: 'To-do',
+  type: 'document',
+  fields: [
+    defineField({ name: 'title', type: 'string', validation: (r) => r.required() }),
+    defineField({ name: 'due', title: 'Do it by', type: 'date' }),
+    defineField({ name: 'who', type: 'string' }),
+    defineField({ name: 'notes', type: 'text' }),
+    defineField({ name: 'done', type: 'boolean' }),
+  ],
+  preview: { select: { title: 'title', subtitle: 'due' } },
+})
+
+export const budgetItem = defineType({
+  name: 'budgetItem',
+  title: 'Cost',
+  type: 'document',
+  fields: [
+    defineField({ name: 'name', type: 'string', validation: (r) => r.required() }),
+    defineField({ name: 'planned', title: 'Planned (dollars)', type: 'number' }),
+    defineField({ name: 'cost', title: 'Real price (dollars)', type: 'number' }),
+    defineField({ name: 'paid', title: 'Paid so far (dollars)', type: 'number' }),
+    defineField({ name: 'due', title: 'Next payment due', type: 'date' }),
+    defineField({ name: 'notes', type: 'text' }),
+  ],
+  preview: { select: { title: 'name', subtitle: 'due' } },
+})

@@ -159,6 +159,11 @@ html.lenis, html.lenis body { height: auto; }
   }
 }
 
+/* Pages meant for paper: dark text on white, whatever the screen colors are */
+@media print {
+  .print-plain { --paper: #ffffff; --ink: #1a1718; --ink-2: #4a4345; --line: #c9c1bd; --gold: #6b5420; color-scheme: light; }
+}
+
 @keyframes kenburns {
   from { transform: scale(1.12); }
   to { transform: scale(1); }
