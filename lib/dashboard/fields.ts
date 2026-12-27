@@ -1,3 +1,4 @@
+import { HOME_MODES } from '../phase'
 import { SPANISH_FIELDS, esName } from '../i18n/fields'
 
 /**
@@ -21,7 +22,7 @@ export type Field = {
   initial?: string | number | boolean
 }
 
-export type Kind = 'siteSettings' | 'event' | 'storyMoment' | 'person' | 'faq' | 'registryLink' | 'galleryImage' | 'page' | 'guest' | 'rsvp'
+export type Kind = 'siteSettings' | 'event' | 'storyMoment' | 'person' | 'faq' | 'registryLink' | 'galleryImage' | 'page' | 'outfit' | 'quizQuestion' | 'guest' | 'rsvp'
 
 const text = (name: string, label: string, o: Partial<Field> = {}): Field => ({ name, label, type: 'text', max: 200, ...o })
 const area = (name: string, label: string, o: Partial<Field> = {}): Field => ({ name, label, type: 'area', max: 4000, ...o })
@@ -212,6 +213,63 @@ const BASE_SECTIONS: Section[] = [
         { name: 'slug', label: 'Web address', type: 'slug', max: 60, required: true, hint: 'Small letters and dashes, like things-to-do. To show the page in the menu, add it under Menu and footer.' },
         text('eyebrow', 'Small label above the title'),
         { name: 'sections', label: 'What’s on the page', type: 'list', of: pageBlocks },
+      ],
+    },
+  },
+  {
+    slug: 'day',
+    title: 'News, wedding day and after',
+    blurb: 'The news banner, what the home page shows on the day, and the thank-you afterwards.',
+    view: '/',
+    settings: {
+      fields: [
+        { name: 'bannerOn', label: 'Show the news banner', type: 'toggle' },
+        text('bannerText', 'News banner', { max: 140, hint: 'One line at the top of every page. For example: Doors open at 5:30.' }),
+        { name: 'homeMode', label: 'Home page', type: 'choice', required: true, initial: 'auto', options: HOME_MODES.map((m) => ({ value: m.value, label: m.title })), hint: 'Leave it on automatic and it changes by itself. You can always look at the other two at /today and /thank-you.' },
+        { name: 'envelopeOff', label: 'Skip the envelope on the first visit', type: 'toggle' },
+        text('dayHeading', 'Wedding day heading'),
+        area('dayMessage', 'Wedding day message', { max: 600 }),
+        text('thanksHeading', 'Thank-you heading'),
+        area('thanksMessage', 'Thank-you message', { hint: 'Leave an empty line to start a new paragraph.' }),
+        photo('thanksImage', 'Thank-you photo', { hint: 'Empty shows the big photo from your home page.' }),
+      ],
+    },
+  },
+  {
+    slug: 'wear',
+    title: 'What to wear',
+    blurb: 'What your dress code means, with photo examples if you like.',
+    view: '/what-to-wear',
+    settings: {
+      heading: 'The guide',
+      fields: [
+        text('wearHeading', 'Heading'),
+        area('wearIntro', 'Message'),
+        area('wearYes', 'Good choices', { hint: 'One per line.' }),
+        area('wearNo', 'Please avoid', { hint: 'One per line. Empty hides this list.' }),
+        area('wearColors', 'About colors', { max: 600, hint: 'For example, colors you’d like guests to leave for the wedding party. Empty hides it.' }),
+      ],
+    },
+    collection: {
+      kind: 'outfit', singular: 'example', titleField: 'title', subtitleField: 'note', ordered: true,
+      fields: [photo('image', 'Photo', { required: true }), text('title', 'What it shows', { required: true }), text('note', 'Short note')],
+    },
+  },
+  {
+    slug: 'quiz',
+    title: 'Quiz',
+    blurb: 'How well do guests know you two? The quiz shows up once it has a question.',
+    view: '/quiz',
+    settings: { heading: 'Top of the page', fields: [area('quizIntro', 'Message', { max: 600 })] },
+    collection: {
+      kind: 'quizQuestion', singular: 'question', titleField: 'question', ordered: true,
+      fields: [
+        text('question', 'Question', { required: true }),
+        text('answerA', 'Answer A', { required: true }),
+        text('answerB', 'Answer B', { required: true }),
+        text('answerC', 'Answer C', { required: true }),
+        { name: 'right', label: 'The right one', type: 'choice', required: true, initial: 'a', options: [{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }, { value: 'c', label: 'C' }] },
+        text('note', 'The story behind it', { hint: 'Optional. Guests see it after they answer.' }),
       ],
     },
   },

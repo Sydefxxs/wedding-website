@@ -52,7 +52,7 @@ const withDraft = (ids: string[], kind: Kind | 'guestPhoto') =>
   writeClient.fetch<string[]>(`*[_type == $kind && (_id in $ids || _id in $drafts)]._id`, { kind, ids, drafts: ids.map((id) => `drafts.${id}`) }, { perspective: 'raw' })
 
 // Pages already in the site's code, which an extra page would never be able to replace
-const TAKEN = ['story', 'schedule', 'party', 'gallery', 'photos', 'registry', 'faq', 'rsvp', 'dashboard', 'studio', 'api', 'icon', 'opengraph-image']
+const TAKEN = ['story', 'schedule', 'party', 'gallery', 'photos', 'registry', 'faq', 'rsvp', 'dashboard', 'studio', 'api', 'icon', 'opengraph-image', 'es', 'today', 'thank-you', 'what-to-wear', 'quiz', 'enter', 'media', 'guestbook', 'album']
 
 /* ── Site content, guest list and replies ── */
 

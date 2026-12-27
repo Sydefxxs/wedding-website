@@ -66,6 +66,21 @@ export const placeholderContent: SiteContent = {
       { label: 'Registry', href: '/registry' },
       { label: 'FAQ', href: '/faq' },
     ],
+    homeMode: 'auto',
+    envelope: true,
+    day: { heading: 'Today’s the day!', message: 'Here’s everything you need. We can’t wait to see you.' },
+    thanks: {
+      heading: 'Thank you for celebrating with us',
+      message: 'You made our day. Take a look at the photos everyone shared, and add yours if you haven’t yet.',
+      image: photo('engagement-dip-kiss', 'Arath dipping Ruby into a kiss between tall white columns'),
+    },
+    wear: {
+      heading: 'What to wear',
+      intro: 'The dress code is formal. Here’s what that means.',
+      yes: ['A suit or a tux', 'A long dress', 'A cocktail dress'],
+      no: [],
+    },
+    quizIntro: 'A few questions about the two of us. No peeking at Our Story first!',
     footerNote: 'Made with love, for the people we love.',
   },
 
@@ -155,6 +170,10 @@ export const placeholderContent: SiteContent = {
       { id: 'r2', name: 'Amazon Registry', url: 'https://example.com', note: 'For our first home' },
     ],
   },
+
+  // Added in the dashboard: photo examples for What to wear, and our quiz questions
+  outfits: [],
+  quiz: [],
 
   gallery: (
     [

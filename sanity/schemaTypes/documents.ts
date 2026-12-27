@@ -1,6 +1,7 @@
 import { defineArrayMember, defineField, defineType } from 'sanity'
 import { pageSections } from './objects'
 import { COLOR_FIELDS } from '../../lib/colors'
+import { HOME_MODES } from '@/lib/phase'
 import { ColorInput } from '../components/ColorInput'
 
 const order = defineField({
@@ -23,6 +24,8 @@ export const siteSettings = defineType({
     { name: 'photos', title: 'Guest photos' },
     { name: 'colors', title: 'Colors' },
     { name: 'site', title: 'Menu & footer' },
+    { name: 'day', title: 'Wedding day & after' },
+    { name: 'extras', title: 'What to wear & quiz' },
   ],
   fields: [
     defineField({ name: 'partnerOne', title: 'First name (left)', type: 'string', group: 'couple', validation: (r) => r.required() }),
@@ -77,6 +80,21 @@ export const siteSettings = defineType({
         }),
       ),
     }),
+    defineField({ name: 'bannerOn', title: 'Show the news banner', type: 'boolean', group: 'day', initialValue: false }),
+    defineField({ name: 'bannerText', title: 'News banner', type: 'string', group: 'day', description: 'One line at the top of every page, e.g. "Doors open at 5:30".' }),
+    defineField({ name: 'homeMode', title: 'Home page', type: 'string', group: 'day', initialValue: 'auto', options: { list: HOME_MODES } }),
+    defineField({ name: 'envelopeOff', title: 'Skip the envelope', type: 'boolean', group: 'day', initialValue: false, description: 'Guests go straight to the home page on their first visit.' }),
+    defineField({ name: 'dayHeading', title: 'Wedding day: heading', type: 'string', group: 'day' }),
+    defineField({ name: 'dayMessage', title: 'Wedding day: message', type: 'text', rows: 3, group: 'day' }),
+    defineField({ name: 'thanksHeading', title: 'Thank-you: heading', type: 'string', group: 'day' }),
+    defineField({ name: 'thanksMessage', title: 'Thank-you: message', type: 'text', rows: 4, group: 'day' }),
+    defineField({ name: 'thanksImage', title: 'Thank-you: photo', type: 'photo', group: 'day' }),
+    defineField({ name: 'wearHeading', title: 'What to wear: heading', type: 'string', group: 'extras' }),
+    defineField({ name: 'wearIntro', title: 'What to wear: message', type: 'text', rows: 3, group: 'extras' }),
+    defineField({ name: 'wearYes', title: 'Good choices (one per line)', type: 'text', rows: 4, group: 'extras' }),
+    defineField({ name: 'wearNo', title: 'Please avoid (one per line)', type: 'text', rows: 4, group: 'extras' }),
+    defineField({ name: 'wearColors', title: 'About colors', type: 'text', rows: 2, group: 'extras' }),
+    defineField({ name: 'quizIntro', title: 'Quiz: message', type: 'text', rows: 2, group: 'extras' }),
     defineField({ name: 'shareImage', title: 'Link preview photo', type: 'photo', group: 'site', description: 'Shown when the link is texted or posted. Our names and date are added on top automatically.' }),
     defineField({ name: 'photoCredit', title: 'Photo credit', type: 'string', group: 'site', description: 'e.g. "Engagement photos by Roy Esparza Photography" — shown on the Gallery page and footer.' }),
     defineField({ name: 'nav', title: 'Menu links', type: 'array', group: 'site', of: [defineArrayMember({ type: 'navLink' })] }),
@@ -175,6 +193,35 @@ export const galleryImage = defineType({
     order,
   ],
   preview: { select: { title: 'caption', media: 'image' }, prepare: (s) => ({ title: s.title || 'Photo', media: s.media }) },
+})
+
+export const outfit = defineType({
+  name: 'outfit',
+  title: 'Outfit example',
+  type: 'document',
+  fields: [
+    defineField({ name: 'title', type: 'string', validation: (r) => r.required() }),
+    defineField({ name: 'note', type: 'string' }),
+    defineField({ name: 'image', type: 'photo', validation: (r) => r.required() }),
+    order,
+  ],
+  preview: { select: { title: 'title', media: 'image' } },
+})
+
+export const quizQuestion = defineType({
+  name: 'quizQuestion',
+  title: 'Quiz question',
+  type: 'document',
+  fields: [
+    defineField({ name: 'question', type: 'string', validation: (r) => r.required() }),
+    defineField({ name: 'answerA', title: 'Answer A', type: 'string', validation: (r) => r.required() }),
+    defineField({ name: 'answerB', title: 'Answer B', type: 'string', validation: (r) => r.required() }),
+    defineField({ name: 'answerC', title: 'Answer C', type: 'string', validation: (r) => r.required() }),
+    defineField({ name: 'right', title: 'The right one', type: 'string', options: { list: [{ title: 'A', value: 'a' }, { title: 'B', value: 'b' }, { title: 'C', value: 'c' }] }, validation: (r) => r.required() }),
+    defineField({ name: 'note', title: 'The story behind it', type: 'string' }),
+    order,
+  ],
+  preview: { select: { title: 'question' } },
 })
 
 export const guestPhoto = defineType({

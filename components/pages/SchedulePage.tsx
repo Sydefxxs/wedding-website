@@ -1,5 +1,6 @@
 import { CalendarPlus, MapPin, TShirt } from '@phosphor-icons/react/dist/ssr'
 import { tr, type Lang } from '@/lib/i18n'
+import { SiteLink } from '@/lib/i18n/client'
 import { getContent } from '@/lib/content'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { Photo } from '@/components/ui/Photo'
@@ -45,7 +46,7 @@ export async function SchedulePage({ lang }: { lang: Lang }) {
                       {e.attire && (
                         <div className="flex gap-3">
                           <dt><TShirt aria-label={t('Attire')} size={20} weight="light" className="mt-0.5 text-ink-2" /></dt>
-                          <dd>{e.attire}</dd>
+                          <dd>{e.attire}. <SiteLink href="/what-to-wear" className="underline decoration-gold underline-offset-4 hover:text-gold">{t('What to wear')}</SiteLink></dd>
                         </div>
                       )}
                     </dl>
