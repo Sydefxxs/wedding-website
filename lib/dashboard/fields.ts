@@ -5,7 +5,9 @@ import { SPANISH_FIELDS, esName } from '../i18n/fields'
  * What the dashboard can edit. One list drives the forms, the checks on the server and what gets saved,
  * so adding a field here is all it takes (plus the Sanity schema and lib/content.ts).
  */
-export type FieldType = 'text' | 'area' | 'photo' | 'datetime' | 'toggle' | 'number' | 'url' | 'link' | 'email' | 'phone' | 'choice' | 'slug' | 'names' | 'list'
+import { PRIVATE_TYPES, type PrivateType } from '../private-ids'
+
+export type FieldType = 'text' | 'area' | 'photo' | 'datetime' | 'date' | 'toggle' | 'number' | 'money' | 'url' | 'link' | 'email' | 'phone' | 'choice' | 'slug' | 'names' | 'list'
 
 export type Field = {
   name: string
@@ -22,7 +24,7 @@ export type Field = {
   initial?: string | number | boolean
 }
 
-export type Kind = 'siteSettings' | 'event' | 'storyMoment' | 'person' | 'faq' | 'registryLink' | 'galleryImage' | 'albumPhoto' | 'page' | 'outfit' | 'quizQuestion' | 'guest' | 'rsvp'
+export type Kind = 'siteSettings' | 'event' | 'storyMoment' | 'person' | 'faq' | 'registryLink' | 'galleryImage' | 'albumPhoto' | 'page' | 'outfit' | 'quizQuestion' | PrivateType
 
 const text = (name: string, label: string, o: Partial<Field> = {}): Field => ({ name, label, type: 'text', max: 200, ...o })
 const area = (name: string, label: string, o: Partial<Field> = {}): Field => ({ name, label, type: 'area', max: 4000, ...o })
@@ -326,8 +328,11 @@ export const SECTIONS: Section[] = BASE_SECTIONS.map((s) => ({
 export const PHOTO_SETTINGS: Field[] = [
   { name: 'guestUploadsOpen', label: 'Guests can add photos', type: 'toggle' },
   { name: 'moderateGuestPhotos', label: 'I approve photos before anyone sees them', type: 'toggle' },
-  // The upload code joins this list once it's stored privately; siteSettings can be read by anyone
+  { name: 'guestUploadCode', label: 'Code guests type to add photos', type: 'text', max: 40, hint: 'Print it on your table cards. Leave it empty and anyone with the link can add photos.' },
 ]
+
+/** Settings strangers must not read. They're saved in their own private record, never in siteSettings. */
+export const SECRET_SETTINGS = ['guestUploadCode']
 
 export const GUESTS: Collection = {
   kind: 'guest', singular: 'family', titleField: 'household', ordered: false,
@@ -357,15 +362,61 @@ export const RSVPS: Collection = {
   ],
 }
 
+const offLink: Field = { name: 'ownersOnly', label: 'Just for us: leave this out of the shared link', type: 'toggle' }
+
+export const PLAN: Collection = {
+  kind: 'planItem', singular: 'step', titleField: 'title', ordered: false,
+  fields: [
+    text('title', 'What happens', { required: true, max: 120 }),
+    { name: 'start', label: 'Starts', type: 'datetime', required: true },
+    { name: 'end', label: 'Ends', type: 'datetime' },
+    text('place', 'Where'),
+    text('who', 'Who takes care of it'),
+    area('notes', 'Notes', { max: 2000 }),
+    offLink,
+  ],
+}
+
+export const CONTACTS: Collection = {
+  kind: 'planContact', singular: 'contact', titleField: 'name', ordered: false,
+  fields: [
+    text('name', 'Name', { required: true, max: 120 }),
+    text('role', 'What they do', { hint: 'For example: photographer' }),
+    { name: 'phone', label: 'Phone', type: 'phone' },
+    text('note', 'Short note'),
+    offLink,
+  ],
+}
+
+export const TASKS: Collection = {
+  kind: 'task', singular: 'to-do', titleField: 'title', ordered: false,
+  fields: [text('title', 'What needs to be done', { required: true }), { name: 'due', label: 'Do it by', type: 'date' }, text('who', 'Who does it', { max: 120 }), area('notes', 'Notes', { max: 2000 }), { name: 'done', label: 'Done', type: 'toggle' }],
+}
+
+export const BUDGET: Collection = {
+  kind: 'budgetItem', singular: 'cost', titleField: 'name', ordered: false,
+  fields: [
+    text('name', 'What it’s for', { required: true, max: 120, hint: 'For example: flowers' }),
+    { name: 'planned', label: 'What you plan to spend', type: 'money' },
+    { name: 'cost', label: 'Real price', type: 'money', hint: 'Leave this empty until you know it. Until then, your plan is used.' },
+    { name: 'paid', label: 'Paid so far', type: 'money' },
+    { name: 'due', label: 'Next payment due', type: 'date' },
+    area('notes', 'Notes', { max: 2000 }),
+  ],
+}
+
+/** The private lists that aren't part of a website page. */
+export const PRIVATE_LISTS = [GUESTS, RSVPS, PLAN, CONTACTS, TASKS, BUDGET]
+
 export const findSection = (slug: string) => SECTIONS.find((s) => s.slug === slug)
 
 /** Every field that may be saved on each kind of record. Anything else sent by the browser is refused. */
 export function fieldsFor(kind: Kind): Field[] {
   if (kind === 'siteSettings') return [...SECTIONS.flatMap((s) => s.settings?.fields ?? []), ...PHOTO_SETTINGS]
-  if (kind === 'guest') return GUESTS.fields
-  if (kind === 'rsvp') return RSVPS.fields
+  const list = PRIVATE_LISTS.find((c) => c.kind === kind)
+  if (list) return list.fields
   return SECTIONS.find((s) => s.collection?.kind === kind)?.collection?.fields ?? []
 }
 
 /** Records only the couple may read. Their IDs must keep them out of Sanity's public API. */
-export const isPrivateKind = (kind: Kind) => kind === 'guest' || kind === 'rsvp'
+export const isPrivateKind = (kind: Kind): kind is PrivateType => (PRIVATE_TYPES as readonly string[]).includes(kind)

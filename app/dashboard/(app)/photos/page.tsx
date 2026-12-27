@@ -14,7 +14,7 @@ export default async function GuestPhotosPage() {
   const [photos, settings] = await Promise.all([getOwnerGuestPhotos(), photoSettings()])
   return (
     <>
-      <PageTitle title="Guest photos" lead="Photos your guests shared. Hide one to take it off the website and keep a copy here. Delete it if nobody should be able to open it again, even with a saved link." />
+      <PageTitle title="Guest photos" lead="Photos your guests shared. Hide one to take it off the website and keep a copy here. Deleting removes it from your files for good, but someone who saved the photo’s own link may still be able to open it for a while." />
       <GuestPhotos photos={photos} />
       <Panel title="Rules for guest photos" className="mt-14"><EntryForm kind="siteSettings" fields={PHOTO_SETTINGS} initial={settings} /></Panel>
     </>

@@ -20,7 +20,7 @@ Each phase ends with something we can open and react to. Agents/skills reference
 - [x] Lenis smooth scroll + reduced-motion fallback
 - [x] Live preview on GitHub Pages → https://sydefxxs.github.io/wedding-website/ (auto-deploys on push)
 - [x] Full site on Vercel (saved RSVPs, editor) — project `wedding-website`
-- [ ] Custom domain
+- [x] Custom domain → https://arathandruby.com
 
 ## Phase 2 — CMS (make it editable) 🟡
 - [x] Embedded Studio at `/studio`, sidebar organized for us
@@ -40,7 +40,8 @@ Each phase ends with something we can open and react to. Agents/skills reference
 - [x] Guest list (with spreadsheet import) and RSVPs (add, edit, totals, CSV)
 - [ ] Set `DASHBOARD_PASSWORD` in Vercel
 - [ ] Text invites
-- [ ] Private plan for the day · to-do list and budget
+- [x] Private plan for the day, with phone numbers and a link for family and helpers (`/plan/<key>`)
+- [x] To-do list and budget
 
 ## Phase 3 — Pages ✅
 - [x] Home — hero, countdown, intro, the weekend, story collage, gallery strip, travel teaser
@@ -69,6 +70,7 @@ Each phase ends with something we can open and react to. Agents/skills reference
 - [x] Studio RSVPs tab: head count (adults / kids / plus ones), CSV download
 - [x] Confirmation email with the events and a calendar file
 - [ ] Turn it on: `RESEND_API_KEY` and `RSVP_FROM_EMAIL` in Vercel (needs the domain)
+- [x] Text invites from the dashboard: type a number (or pick a family), send from our own phone, see who's been invited
 
 ## Phase 5b — Guest photo sharing 🟡
 - [x] `/photos`: guests upload from their phones (shrunk in the browser), shared grid, viewer, download one or all (zip)
@@ -103,7 +105,7 @@ Each phase ends with something we can open and react to. Agents/skills reference
 - [ ] Ask Roy Esparza for web-size files (and OK to post with credit)
 - [x] Optional site password (dashboard → Site password)
 - [ ] Accessibility + Lighthouse pass (`qa-reviewer` agent, `launch-checklist` skill)
-- [ ] Custom domain
+- [x] Custom domain → https://arathandruby.com
 - [ ] Final proofread by both of us → send the link 🎉
 
 ---

@@ -1,3 +1,4 @@
+import { PRIVATE_SETTINGS_ID } from '@/lib/private-ids'
 import type { StructureResolver } from 'sanity/structure'
 
 export const structure: StructureResolver = (S) =>
@@ -26,6 +27,11 @@ export const structure: StructureResolver = (S) =>
             .items([
               S.documentTypeListItem('guest').title('Guest list'),
               S.documentTypeListItem('rsvp').title('RSVPs'),
+              S.documentTypeListItem('planItem').title('Day plan'),
+              S.documentTypeListItem('planContact').title('Day plan contacts'),
+              S.documentTypeListItem('task').title('To-do list'),
+              S.documentTypeListItem('budgetItem').title('Budget'),
+              S.listItem().title('Photo upload code').id('privateSettings').child(S.document().schemaType('privateSettings').documentId(PRIVATE_SETTINGS_ID)),
             ]),
         ),
       S.divider(),

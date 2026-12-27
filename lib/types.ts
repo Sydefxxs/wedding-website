@@ -61,6 +61,8 @@ export type SiteSettings = {
   rsvpDeadlineLabel: string
   rsvp: RsvpCopy
   keepsakes: KeepsakeCopy
+  /** text invite; can use {name} {couple} {date} {deadline} {link} */
+  inviteMessage: string
   hashtag?: string
   contactEmail?: string
   nav: NavLink[]

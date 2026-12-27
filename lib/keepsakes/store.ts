@@ -2,7 +2,7 @@ import 'server-only'
 import { cacheLife, cacheTag } from 'next/cache'
 import { dataset, isSanityConfigured, projectId } from '@/sanity/env'
 import { writeClient } from '@/sanity/lib/write-client'
-import { privateId } from '@/lib/private-ids'
+import { PRIVATE_SETTINGS_ID, privateId } from '@/lib/private-ids'
 import { LIMITS, PART_BYTES, parseRange, partCount, partSize, type KeepsakeKind, type KeepsakeState, type MediaKind } from './rules'
 import { newKey, seal, unseal } from './seal'
 
@@ -27,10 +27,11 @@ export async function isFull() {
   return (used ?? 0) > LIMITS.total
 }
 
-/** The code for sharing photos, if the couple set one. It's moving from the public settings to a private record. */
+/** The code for sharing photos, if the couple set one. */
 export async function uploadRules() {
   return writeClient.fetch<{ code?: string; clipsClosed?: boolean; guestbookClosed?: boolean; capsuleClosed?: boolean }>(
-    `{ "code": coalesce(*[_id == "settings.private"][0].guestUploadCode, *[_id == "siteSettings"][0].guestUploadCode), ...*[_id == "siteSettings"][0]{ clipsClosed, guestbookClosed, capsuleClosed } }`,
+    `{ "code": *[_id == $privateSettings][0].guestUploadCode, ...*[_id == "siteSettings"][0]{ clipsClosed, guestbookClosed, capsuleClosed } }`,
+    { privateSettings: PRIVATE_SETTINGS_ID },
   )
 }
 

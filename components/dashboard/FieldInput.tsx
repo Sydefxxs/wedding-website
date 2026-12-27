@@ -66,6 +66,12 @@ export function FieldInput({ field: f, value, error, onChange }: Props) {
     case 'phone':
       input = <PhoneInput common={common} value={text} onChange={onChange} />
       break
+    case 'date':
+      input = <input {...common} type="date" value={text} onChange={(e) => onChange(e.target.value)} />
+      break
+    case 'money':
+      input = <input {...common} inputMode="decimal" placeholder="$" value={value === null || value === undefined ? '' : String(value)} onChange={(e) => onChange(e.target.value)} />
+      break
     case 'datetime':
       input = <input {...common} type="datetime-local" value={text} onChange={(e) => onChange(e.target.value)} />
       break

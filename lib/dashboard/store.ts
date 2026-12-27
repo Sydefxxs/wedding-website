@@ -1,8 +1,10 @@
 import 'server-only'
 import { dataset, projectId } from '@/sanity/env'
+import { PRIVATE_SETTINGS_ID } from '../private-ids'
 import { writeClient } from '@/sanity/lib/write-client'
 import { assetUrl, toValues, type Values } from './convert'
 import { PHOTO_SETTINGS, SECTIONS, fieldsFor, type Collection, type Field, type Kind } from './fields'
+import { byDue, type Cost, type Task } from './planning'
 import type { Guest, Rsvp } from './rsvp-summary'
 import { SITE_PASSWORD_ID, type SitePassword } from '@/lib/site-password'
 import { requireOwner } from './auth'
@@ -15,6 +17,9 @@ export const urlFor = (assetId: string) => assetUrl(assetId, projectId, dataset)
 const ORDER: Partial<Record<Kind, string>> = {
   event: 'start asc',
   page: 'title asc',
+  planItem: 'start asc',
+  planContact: 'name asc',
+  budgetItem: 'name asc',
 }
 
 export async function getSettings(fields: Field[]): Promise<Values> {
@@ -109,5 +114,21 @@ export async function getTodos(): Promise<Todo[]> {
   })
 }
 
-export const photoSettings = () => getSettings(PHOTO_SETTINGS)
+export async function photoSettings(): Promise<Values> {
+  await requireOwner()
+  const { open, secret } = await writeClient.fetch<{ open: Record<string, unknown> | null; secret: Record<string, unknown> | null }>(
+    `{ "open": *[_id == "siteSettings"][0], "secret": *[_id == $id][0] }`,
+    { id: PRIVATE_SETTINGS_ID },
+  )
+  return toValues(PHOTO_SETTINGS, { ...open, guestUploadCode: secret?.guestUploadCode }, urlFor)
+}
 export { fieldsFor }
+
+export async function getPlanning(): Promise<{ tasks: Task[]; costs: Cost[] }> {
+  await requireOwner()
+  const [tasks, costs] = await Promise.all([
+    writeClient.fetch<Task[]>(`*[_type == "task"]{ _id, title, due, who, notes, done }`),
+    writeClient.fetch<Cost[]>(`*[_type == "budgetItem"] | order(name asc){ _id, name, planned, cost, paid, due, notes }`),
+  ])
+  return { tasks: tasks.sort(byDue), costs }
+}

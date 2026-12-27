@@ -146,7 +146,6 @@ const interfaceText: Record<string, string> = {
   Quiz: 'Trivia',
   'How well do you know us?': '¿Qué tanto nos conoces?',
   'Take our little quiz.': 'Contesta nuestra trivia.',
-  'We’re still writing the questions. Come back soon!': 'Todavía estamos escribiendo las preguntas. ¡Vuelve pronto!',
   'Question {n} of {total}': 'Pregunta {n} de {total}',
   'That’s right!': '¡Correcto!',
   'It was “{answer}”.': 'Era «{answer}».',
@@ -267,6 +266,8 @@ const interfaceText: Record<string, string> = {
   'That file can’t be used here.': 'Ese archivo no se puede usar aquí.',
   'That’s too long to send. Please try a shorter one.': 'Es demasiado largo para enviarlo. Prueba con uno más corto.',
   'That upload code doesn’t match. Check the card on your table.': 'Ese código no coincide. Revisa la tarjeta de tu mesa.',
+  'We couldn’t reach the site. Check your connection and try again; your answers are still here.': 'No pudimos conectar con la página. Revisa tu conexión e inténtalo de nuevo; tus respuestas siguen aquí.',
+  'We couldn’t save your RSVP just now. Your answers are still here, so please try again in a minute.': 'No pudimos guardar tu respuesta en este momento. Tus datos siguen aquí; inténtalo de nuevo en un minuto.',
 
   // Password page, confirmation email, table cards, no signal
   'We sent a copy to {email}.': 'Te enviamos una copia a {email}.',
@@ -358,6 +359,9 @@ const starterText: Record<string, string> = {
   'Help us get to [destination]': 'Ayúdanos a llegar a [destination]',
   'Amazon Registry': 'Mesa de regalos en Amazon',
   'For our first home': 'Para nuestro primer hogar',
+
+  'Yes! Add your plus one when you RSVP so we can save them a seat.': '¡Sí! Agrega a tu acompañante cuando confirmes para apartarle un lugar.',
+  'Add it to the note on your RSVP and we’ll make sure you’re taken care of.': 'Escríbelo en la nota de tu confirmación y nos encargaremos de todo.',
 
   'Things to Do': 'Qué hacer',
   'While you’re in town': 'Mientras estás en la ciudad',

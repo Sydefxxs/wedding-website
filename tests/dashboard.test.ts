@@ -3,7 +3,8 @@ import { test } from 'node:test'
 import { COLOR_FIELDS, contrast } from '../lib/colors'
 import { COLOR_SETS } from '../lib/dashboard/color-sets'
 import { derived, emptyValue, toStored, toValues, assetUrl } from '../lib/dashboard/convert'
-import { SECTIONS, fieldsFor } from '../lib/dashboard/fields'
+import { BUDGET, PRIVATE_LISTS, SECRET_SETTINGS, SECTIONS, TASKS, fieldsFor, isPrivateKind } from '../lib/dashboard/fields'
+import { addDays, budgetTotals, byDue, dayText, money, owedOn, starterTasks, today, upcoming } from '../lib/dashboard/planning'
 import { parseGuestRows, summarize, toCsv } from '../lib/dashboard/rsvp-summary'
 import { createSession, SESSION_SECONDS, verifySession } from '../lib/dashboard/session'
 import { dayLabel, isoToLocal, localToIso, longDate, timeLabel } from '../lib/dashboard/time'
@@ -100,9 +101,46 @@ test('spreadsheets: formulas are defused, phones are kept, pasted rows are read'
 })
 
 test('ready-made color sets are readable', () => {
-  const pairs = [['text', 'background'], ['text', 'sections'], ['text', 'darkest'], ['softText', 'background'], ['softText', 'sections'], ['gold', 'background'], ['goldLight', 'darkest'], ['buttonText', 'gold'], ['rose', 'sections']]
+  const pairs = [['text', 'background'], ['text', 'sections'], ['text', 'darkest'], ['softText', 'background'], ['softText', 'sections'], ['gold', 'background'], ['goldLight', 'background'], ['goldLight', 'darkest'], ['buttonText', 'gold'], ['rose', 'sections']]
   for (const s of COLOR_SETS.slice(1)) {
     const c = { ...Object.fromEntries(COLOR_FIELDS.map((f) => [f.key, f.default as string])), ...s.colors } as Record<string, string>
     for (const [a, b] of pairs) assert.ok(contrast(c[a], c[b]) >= 4.5, `${s.name}: ${a} on ${b}`)
   }
+})
+
+test('money and days: what people type is understood, anything unclear is refused', () => {
+  const cost = (v: unknown) => toStored(BUDGET.fields, { cost: v }, false)
+  for (const [typed, n] of [['1200', 1200], ['$1,200.50', 1200.5], [' $ 95 ', 95], [0, 0], ['12,345,', null], ['1,20', null], ['1.200', null], ['-5', null], ['9999999', null], ['abc', null]] as const) {
+    if (n === null) assert.ok(cost(typed).errors.cost, String(typed))
+    else assert.equal(cost(typed).set.cost, n)
+  }
+  assert.deepEqual(cost('').unset, ['cost'])
+  assert.equal(toStored(TASKS.fields, { due: '2027-02-28' }, false).set.due, '2027-02-28')
+  for (const bad of ['2027-02-30', 'soon', '2027-2-1']) assert.ok(toStored(TASKS.fields, { due: bad }, false).errors.due)
+})
+
+test('budget: the plan counts until the real price is known, and cents add up', () => {
+  const costs = [{ _id: 'a', name: 'A', planned: 100, cost: 120.1, paid: 20.2 }, { _id: 'b', name: 'B', planned: 50.2 }, { _id: 'c', name: 'C', cost: 10, paid: 15 }, { _id: 'd', name: 'D' }]
+  assert.deepEqual(budgetTotals(costs), { price: 180.3, paid: 35.2, owed: 150.1 })
+  assert.equal(owedOn(costs[2]), 0)
+  assert.deepEqual([money(1200), money(1200.5)], ['$1,200', '$1,200.50'])
+})
+
+test('to-dos: Brownsville’s today, sorted by date, and only unfinished things are coming up', () => {
+  assert.equal(today(Date.parse('2027-04-25T03:00:00Z')), '2027-04-24')
+  assert.equal(addDays('2027-03-01', -1), '2027-02-28')
+  assert.deepEqual([dayText('2027-02-27', '2026-12-27'), dayText('2027-02-27', '2027-01-01')], ['Feb 27, 2027', 'Feb 27'])
+  const t = (o: object) => ({ _id: '', title: 'x', ...o })
+  const tasks = [t({ _id: 'none' }), t({ _id: 'done', due: '2026-01-01', done: true }), t({ _id: 'b', due: '2027-02-01' }), t({ _id: 'a', due: '2027-01-01' })]
+  assert.deepEqual([...tasks].sort(byDue).map((x) => x._id), ['a', 'b', 'none', 'done'])
+  assert.deepEqual(upcoming(tasks, [{ _id: 'pay', name: 'DJ', cost: 10, due: '2027-01-15' }, { _id: 'paid', name: 'P', cost: 10, paid: 10, due: '2027-01-02' }]).map((x) => x.id), ['a', 'pay', 'b'])
+  const s = starterTasks('2027-04-24T18:00:00-05:00', '2027-03-01')
+  assert.ok(s.every((x) => x.due >= '2027-03-01'))
+  assert.equal(s.find((x) => x.title.startsWith('Give the final'))?.due, '2027-04-03')
+})
+
+test('everything personal gets a hidden ID', () => {
+  for (const c of PRIVATE_LISTS) assert.ok(isPrivateKind(c.kind), c.kind)
+  for (const s of SECTIONS) if (s.collection) assert.equal(isPrivateKind(s.collection.kind), false)
+  assert.ok(SECRET_SETTINGS.includes('guestUploadCode')) // siteSettings is public: the code must be saved elsewhere
 })

@@ -5,12 +5,15 @@ import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { isSanityConfigured } from '@/sanity/env'
 import { writeClient } from '@/sanity/lib/write-client'
+import { getContent } from '@/lib/content'
 import { COLOR_FIELDS, isHex } from '@/lib/colors'
-import { privateId } from '@/lib/private-ids'
+import { PRIVATE_SETTINGS_ID, privateId } from '@/lib/private-ids'
 import { isDashboardPassword, requireOwner, signIn, signOut } from '@/lib/dashboard/auth'
 import { MIN_SITE_PASSWORD, SITE_COOKIE, SITE_COOKIE_SECONDS, SITE_PASSWORD_ID, normalizePassword, passValue } from '@/lib/site-password'
 import { derived, normName, toStored, type PhotoValue, type Values } from '@/lib/dashboard/convert'
-import { SECTIONS, fieldsFor, isPrivateKind, type Kind } from '@/lib/dashboard/fields'
+import { PRIVATE_LISTS, SECRET_SETTINGS, SECTIONS, fieldsFor, isPrivateKind, type Kind } from '@/lib/dashboard/fields'
+import { PLAN_SHARE, newPlanKey } from '@/lib/dashboard/plan-share'
+import { starterTasks, today } from '@/lib/dashboard/planning'
 import { parseGuestRows } from '@/lib/dashboard/rsvp-summary'
 import { urlFor } from '@/lib/dashboard/store'
 
@@ -46,11 +49,11 @@ async function change(run: () => Promise<SaveResult>): Promise<SaveResult> {
   }
 }
 
-const COLLECTIONS: Kind[] = [...SECTIONS.flatMap((s) => s.collection?.kind ?? []), 'guest', 'rsvp']
+const COLLECTIONS: Kind[] = [...SECTIONS.flatMap((s) => s.collection?.kind ?? []), ...PRIVATE_LISTS.map((c) => c.kind)]
 const isId = (id: unknown): id is string => typeof id === 'string' && /^[A-Za-z0-9][\w.-]{0,127}$/.test(id) && !/^(drafts|versions)\./.test(id)
 
 /** The record and its unpublished Studio copy, so a later Publish in the Studio can't undo a dashboard change. */
-const withDraft = (ids: string[], kind: Kind | 'guestPhoto') =>
+const withDraft = (ids: string[], kind: Kind | 'privateSettings') =>
   writeClient.fetch<string[]>(`*[_type == $kind && (_id in $ids || _id in $drafts)]._id`, { kind, ids, drafts: ids.map((id) => `drafts.${id}`) }, { perspective: 'raw' })
 
 const FILE_LEFT = 'It’s off the website, but the picture file couldn’t be deleted, so a saved link may still open it. Please tell Claude if this keeps happening.'
@@ -73,7 +76,7 @@ async function deleteUnused(assets: string[]) {
 }
 
 // Pages already in the site's code, which an extra page would never be able to replace
-const TAKEN = ['story', 'schedule', 'party', 'gallery', 'photos', 'registry', 'faq', 'rsvp', 'dashboard', 'studio', 'api', 'icon', 'opengraph-image', 'es', 'today', 'thank-you', 'what-to-wear', 'quiz', 'enter', 'media', 'guestbook', 'album']
+const TAKEN = ['story', 'schedule', 'party', 'gallery', 'photos', 'registry', 'faq', 'rsvp', 'dashboard', 'studio', 'api', 'icon', 'opengraph-image', 'es', 'today', 'thank-you', 'what-to-wear', 'quiz', 'enter', 'plan', 'media', 'guestbook', 'album']
 
 /* ── Site content, guest list and replies ── */
 
@@ -82,9 +85,15 @@ export async function saveSettings(values: Values): Promise<SaveResult> {
     const c = toStored(fieldsFor('siteSettings'), values, false)
     if (Object.keys(c.errors).length) return { ok: false, error: 'Please check the highlighted boxes.', fields: c.errors }
     const set = { ...c.set, ...derived('siteSettings', c.set) }
-    await writeClient.createIfNotExists({ _id: 'siteSettings', _type: 'siteSettings' })
+    const isSecret = (name: string) => SECRET_SETTINGS.includes(name)
     const tx = writeClient.transaction()
-    for (const id of await withDraft(['siteSettings'], 'siteSettings')) tx.patch(id, (p) => p.set(set).unset(c.unset))
+    for (const [id, type, mine] of [['siteSettings', 'siteSettings', (n: string) => !isSecret(n)], [PRIVATE_SETTINGS_ID, 'privateSettings', isSecret]] as const) {
+      const put = Object.fromEntries(Object.entries(set).filter(([n]) => mine(n)))
+      const drop = c.unset.filter(mine)
+      if (!Object.keys(put).length && !drop.length) continue
+      await writeClient.createIfNotExists({ _id: id, _type: type })
+      for (const x of await withDraft([id], type)) tx.patch(x, (p) => p.set(put).unset(drop))
+    }
     await tx.commit()
     updateTag('content')
     return { ok: true }
@@ -103,7 +112,7 @@ export async function saveEntry(kind: Kind, id: string | null, values: Values): 
     }
     if (Object.keys(c.errors).length) return { ok: false, error: 'Please check the highlighted boxes.', fields: c.errors }
     const set: Record<string, unknown> = { ...c.set, ...derived(kind, c.set) }
-    if (kind === 'event' && (set.start || set.end) && !c.unset.includes('end')) {
+    if ((kind === 'event' || kind === 'planItem') && (set.start || set.end) && !c.unset.includes('end')) {
       const now = id ? await writeClient.fetch<{ start?: string; end?: string } | null>(`*[_id == $id][0]{ start, end }`, { id }) : null
       const [start, end] = [set.start ?? now?.start, set.end ?? now?.end].map((d) => (d ? Date.parse(String(d)) : NaN))
       if (end <= start) return { ok: false, error: 'Please check the highlighted boxes.', fields: { end: 'This has to be after the start.' } }
@@ -120,7 +129,7 @@ export async function saveEntry(kind: Kind, id: string | null, values: Values): 
         set.order = ((await writeClient.fetch<number | null>(`*[_type == $kind] | order(order desc)[0].order`, { kind })) ?? 0) + 10
       }
       if (kind === 'rsvp') set.submittedAt = new Date().toISOString()
-      id = isPrivateKind(kind) ? privateId(kind as 'guest' | 'rsvp') : `${kind}-${crypto.randomUUID()}`
+      id = isPrivateKind(kind) ? privateId(kind) : `${kind}-${crypto.randomUUID()}`
       await writeClient.create({ ...set, _id: id, _type: kind })
     } else {
       const ids = await withDraft([id], kind)
@@ -201,6 +210,42 @@ export async function saveSitePassword(on: boolean, typed: string): Promise<Save
     await writeClient.createOrReplace({ _id: SITE_PASSWORD_ID, _type: 'sitePassword', on: on === true, password })
     // This phone or computer shouldn't be asked for the password the owner just picked
     if (on) (await cookies()).set(SITE_COOKIE, passValue(password), { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', maxAge: SITE_COOKIE_SECONDS })
+    return { ok: true }
+  })
+}
+
+/* ── Day plan and to-dos ── */
+
+/** Fills an empty day plan with the events already on the Schedule page. */
+export async function startPlan(): Promise<SaveResult> {
+  return change(async () => {
+    if (await writeClient.fetch<number>(`count(*[_type == "planItem"])`)) return { ok: false, error: 'Your plan already has steps. Reload the page to see them.' }
+    const events = await writeClient.fetch<{ name?: string; start?: string; end?: string; venue?: string }[]>(`*[_type == "event" && defined(start)]{ name, start, end, venue }`)
+    if (!events.length) return { ok: false, error: 'There’s nothing on your Schedule page yet.' }
+    const tx = writeClient.transaction()
+    for (const e of events) tx.create({ _id: privateId('planItem'), _type: 'planItem', title: e.name || 'Event', start: e.start, ...(e.end ? { end: e.end } : {}), ...(e.venue ? { place: e.venue } : {}) })
+    await tx.commit()
+    return { ok: true }
+  })
+}
+
+/** Turns the link for family and helpers on (always a new address) or off. */
+export async function sharePlan(on: boolean): Promise<SaveResult> {
+  return change(async () => {
+    if (on) await writeClient.createOrReplace({ ...PLAN_SHARE, key: newPlanKey() })
+    else await writeClient.delete(PLAN_SHARE._id)
+    return { ok: true }
+  })
+}
+
+/** Fills an empty to-do list with things most couples need, dated back from the wedding day. */
+export async function startTasks(): Promise<SaveResult> {
+  return change(async () => {
+    if (await writeClient.fetch<number>(`count(*[_type == "task"])`)) return { ok: false, error: 'Your list already has to-dos. Reload the page to see them.' }
+    const { settings } = await getContent()
+    const tx = writeClient.transaction()
+    for (const t of starterTasks(settings.date, today())) tx.create({ _id: privateId('task'), _type: 'task', done: false, ...t })
+    await tx.commit()
     return { ok: true }
   })
 }
