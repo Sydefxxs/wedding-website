@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, type DragEvent, type FormEven
 import { useRouter } from 'next/navigation'
 import { ArrowLeft, ArrowRight, DownloadSimple, ImageSquare, UploadSimple, X } from '@phosphor-icons/react'
 import { uploadGuestPhoto } from './actions'
+import { useLang, useT } from '@/lib/i18n/client'
 import type { GuestPhoto, UploadSettings } from '@/lib/guest-photos'
 import { Button } from '@/components/ui/Button'
 import { getLenis } from '@/components/motion/SmoothScroll'
@@ -45,6 +46,8 @@ async function saveBlob(blob: Blob, name: string) {
 
 export function PhotoShare({ photos, settings }: { photos: GuestPhoto[]; settings: UploadSettings }) {
   const router = useRouter()
+  const t = useT()
+  const lang = useLang()
   const [local, setLocal] = useState<Item[]>([])
   const [jobs, setJobs] = useState<Job[]>([])
   const [files, setFiles] = useState<File[]>([])
@@ -72,9 +75,9 @@ export function PhotoShare({ photos, settings }: { photos: GuestPhoto[]; setting
 
   const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    if (!files.length) return setMessage({ tone: 'error', text: 'Choose at least one photo first.' })
+    if (!files.length) return setMessage({ tone: 'error', text: t('Choose at least one photo first.') })
     const fd = new FormData(e.currentTarget)
-    const meta = { name: String(fd.get('name') ?? ''), caption: String(fd.get('caption') ?? ''), code: String(fd.get('code') ?? '') }
+    const meta = { name: String(fd.get('name') ?? ''), caption: String(fd.get('caption') ?? ''), code: String(fd.get('code') ?? ''), lang }
     setBusy(true)
     setMessage(null)
     const queue: Job[] = files.map((f, i) => ({ id: `${Date.now()}-${i}`, name: f.name, status: 'waiting' }))
@@ -87,7 +90,7 @@ export function PhotoShare({ photos, settings }: { photos: GuestPhoto[]; setting
       const body = new FormData()
       body.set('photo', photo)
       Object.entries(meta).forEach(([k, v]) => body.set(k, v))
-      const res = await uploadGuestPhoto(body).catch(() => ({ ok: false as const, error: 'Connection problem — please try again.' }))
+      const res = await uploadGuestPhoto(body).catch(() => ({ ok: false as const, error: t('Connection problem — please try again.') }))
       if (res.ok) {
         saved++
         demo ||= Boolean(res.demo)
@@ -102,7 +105,7 @@ export function PhotoShare({ photos, settings }: { photos: GuestPhoto[]; setting
         lastError = res.error
       }
       setJobs((js) => js.map((j, k) => (k === i ? { ...j, status: res.ok ? 'done' : 'error', error: res.ok ? undefined : res.error } : j)))
-      if (!res.ok && /code|closed/i.test(res.error)) break // no point retrying the rest
+      if (!res.ok && 'stop' in res && res.stop) break // no point retrying the rest
     }
 
     setBusy(false)
@@ -115,10 +118,10 @@ export function PhotoShare({ photos, settings }: { photos: GuestPhoto[]; setting
         : {
             tone: 'ok',
             text: demo
-              ? `Preview only: your ${saved === 1 ? 'photo shows' : `${saved} photos show`} below on this device, but nothing is saved yet. Uploads save once the site is fully connected.`
-              : hidden
-                ? `Thank you! ${saved === 1 ? 'Your photo' : `${saved} photos`} will appear once Arath & Ruby approve ${saved === 1 ? 'it' : 'them'}.`
-                : `Thank you! ${saved === 1 ? 'Your photo is' : `${saved} photos are`} up.${failed ? ` ${failed} didn’t upload — ${lastError}` : ''}`,
+              ? t(saved === 1 ? 'Preview only: your photo shows below on this device, but nothing is saved yet.' : 'Preview only: your {n} photos show below on this device, but nothing is saved yet.', { n: saved })
+              : `${hidden
+                ? t(saved === 1 ? 'Thank you! Your photo will appear once we approve it.' : 'Thank you! Your {n} photos will appear once we approve them.', { n: saved })
+                : t(saved === 1 ? 'Thank you! Your photo is up.' : 'Thank you! Your {n} photos are up.', { n: saved })}${failed ? ` ${t('{n} didn’t upload.', { n: failed })} ${lastError}` : ''}`,
           },
     )
   }
@@ -126,19 +129,19 @@ export function PhotoShare({ photos, settings }: { photos: GuestPhoto[]; setting
   const downloadAll = async () => {
     const list = items.filter((p) => !p.local)
     if (!list.length) return
-    setZipping('Getting ready…')
+    setZipping(t('Getting ready…'))
     try {
       const { default: JSZip } = await import('jszip')
       const zip = new JSZip()
       for (const [i, p] of list.entries()) {
-        setZipping(`Adding photo ${i + 1} of ${list.length}…`)
+        setZipping(t('Adding photo {i} of {n}…', { i: i + 1, n: list.length }))
         const blob = await fetch(full(p.url)).then((r) => r.blob())
         zip.file(fileName(p, i), blob)
       }
-      setZipping('Packing the zip…')
+      setZipping(t('Packing the zip…'))
       await saveBlob(await zip.generateAsync({ type: 'blob' }), 'arath-ruby-wedding-photos.zip')
     } catch {
-      setMessage({ tone: 'error', text: 'Couldn’t build the download — try again, or save photos one at a time.' })
+      setMessage({ tone: 'error', text: t('Couldn’t build the download — try again, or save photos one at a time.') })
     } finally {
       setZipping(null)
     }
@@ -177,9 +180,9 @@ export function PhotoShare({ photos, settings }: { photos: GuestPhoto[]; setting
       <section className="container-x pb-20 md:pb-28" aria-labelledby="share-heading">
         <div className="grid gap-12 border border-line bg-paper-2 p-6 md:grid-cols-12 md:p-12">
           <div className="md:col-span-5">
-            <h2 id="share-heading" className="text-h2">Add your photos</h2>
-            <p className="mt-4 text-ink-2">From the ceremony, the dance floor, the photo booth — anything you captured. Photos are shrunk on your phone before uploading, so it’s quick even on cell data.</p>
-            {!settings.open && <p className="mt-6 text-warning">Uploads are closed right now — check back soon.</p>}
+            <h2 id="share-heading" className="text-h2">{t('Add your photos')}</h2>
+            <p className="mt-4 text-ink-2">{t('From the ceremony, the dance floor, the photo booth — anything you captured. Photos are shrunk on your phone before uploading, so it’s quick even on cell data.')}</p>
+            {!settings.open && <p className="mt-6 text-warning">{t('Uploads are closed right now — check back soon.')}</p>}
           </div>
 
           {settings.open && (
@@ -194,29 +197,29 @@ export function PhotoShare({ photos, settings }: { photos: GuestPhoto[]; setting
                 )}
               >
                 <UploadSimple aria-hidden size={30} weight="light" className="text-gold" />
-                <span className="font-display text-h3">{files.length ? `${files.length} photo${files.length > 1 ? 's' : ''} ready` : 'Choose photos'}</span>
-                <span className="text-sm text-ink-2">Tap to pick from your phone, or drop them here · up to 30 at a time</span>
+                <span className="font-display text-h3">{files.length ? t(files.length === 1 ? '1 photo ready' : '{n} photos ready', { n: files.length }) : t('Choose photos')}</span>
+                <span className="text-sm text-ink-2">{t('Tap to pick from your phone, or drop them here · up to 30 at a time')}</span>
                 <input ref={inputRef} type="file" accept="image/*" multiple className="sr-only" onChange={(e) => pick(e.target.files)} />
               </label>
 
               <div className="grid gap-6 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="name" className="eyebrow block text-ink-2">Your name (optional)</label>
+                  <label htmlFor="name" className="eyebrow block text-ink-2">{t('Your name (optional)')}</label>
                   <input id="name" name="name" autoComplete="name" className={cn(field, 'mt-1')} />
                 </div>
                 <div>
-                  <label htmlFor="caption" className="eyebrow block text-ink-2">Caption (optional)</label>
-                  <input id="caption" name="caption" className={cn(field, 'mt-1')} placeholder="First dance!" />
+                  <label htmlFor="caption" className="eyebrow block text-ink-2">{t('Caption (optional)')}</label>
+                  <input id="caption" name="caption" className={cn(field, 'mt-1')} placeholder={t('First dance!')} />
                 </div>
               </div>
               {settings.requiresCode && (
                 <div>
-                  <label htmlFor="code" className="eyebrow block text-ink-2">Upload code (on your table card)</label>
+                  <label htmlFor="code" className="eyebrow block text-ink-2">{t('Upload code (on your table card)')}</label>
                   <input id="code" name="code" autoComplete="off" required className={cn(field, 'mt-1 tracking-[0.2em] uppercase')} />
                 </div>
               )}
 
-              <Button type="submit" arrow disabled={busy || !files.length}>{busy ? 'Uploading…' : 'Share photos'}</Button>
+              <Button type="submit" arrow disabled={busy || !files.length}>{busy ? t('Uploading…') : t('Share photos')}</Button>
 
               {jobs.length > 0 && busy && (
                 <ul className="space-y-1 text-sm text-ink-2" aria-live="polite">
@@ -241,12 +244,12 @@ export function PhotoShare({ photos, settings }: { photos: GuestPhoto[]; setting
       <section className="container-x pb-24 md:pb-40" aria-labelledby="shared-heading">
         <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
           <div>
-            <h2 id="shared-heading" className="text-h2">Shared by everyone</h2>
-            <p className="mt-2 text-ink-2">{items.length ? `${items.length} photo${items.length === 1 ? '' : 's'}` : 'No photos yet — be the first!'}</p>
+            <h2 id="shared-heading" className="text-h2">{t('Shared by everyone')}</h2>
+            <p className="mt-2 text-ink-2">{items.length ? t(items.length === 1 ? '1 photo' : '{n} photos', { n: items.length }) : t('No photos yet — be the first!')}</p>
           </div>
           {items.some((p) => !p.local) && (
             <Button type="button" variant="secondary" onClick={downloadAll} disabled={Boolean(zipping)}>
-              <DownloadSimple aria-hidden size={18} weight="light" /> {zipping ?? 'Download all'}
+              <DownloadSimple aria-hidden size={18} weight="light" /> {zipping ?? t('Download all')}
             </Button>
           )}
         </div>
@@ -254,19 +257,19 @@ export function PhotoShare({ photos, settings }: { photos: GuestPhoto[]; setting
         {items.length === 0 ? (
           <div className="flex flex-col items-center gap-4 border border-line py-20 text-center text-ink-2">
             <ImageSquare aria-hidden size={40} weight="light" className="text-gold" />
-            <p>Photos you and other guests share will show up here.</p>
+            <p>{t('Photos you and other guests share will show up here.')}</p>
           </div>
         ) : (
           <div className="columns-2 gap-4 md:columns-4 md:gap-5">
             {items.map((p, i) => (
               <figure key={p.id} className="group relative mb-4 break-inside-avoid md:mb-5">
-                <button type="button" onClick={() => setIndex(i)} className="block w-full cursor-zoom-in overflow-hidden bg-paper-2" aria-label={`Open photo${p.name ? ` from ${p.name}` : ''}`}>
+                <button type="button" onClick={() => setIndex(i)} className="block w-full cursor-zoom-in overflow-hidden bg-paper-2" aria-label={`${t('Open photo')}${p.name ? `: ${p.name}` : ''}`}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={thumb(p.url)} alt={p.caption || `Wedding photo${p.name ? ` shared by ${p.name}` : ''}`} width={p.width} height={p.height} loading="lazy" className="h-auto w-full transition-transform duration-[1.6s] ease-out-expo group-hover:scale-[1.04]" />
+                  <img src={thumb(p.url)} alt={p.caption || `${t('Wedding photo')}${p.name ? `: ${p.name}` : ''}`} width={p.width} height={p.height} loading="lazy" className="h-auto w-full transition-transform duration-[1.6s] ease-out-expo group-hover:scale-[1.04]" />
                 </button>
                 {(p.name || p.caption || p.local) && (
                   <figcaption className="mt-2 text-sm text-ink-2">
-                    {p.caption}{p.caption && p.name ? ' · ' : ''}{p.name}{p.local && <span className="ml-1 text-warning">(preview)</span>}
+                    {p.caption}{p.caption && p.name ? ' · ' : ''}{p.name}{p.local && <span className="ml-1 text-warning">{t('(preview)')}</span>}
                   </figcaption>
                 )}
               </figure>
@@ -276,23 +279,23 @@ export function PhotoShare({ photos, settings }: { photos: GuestPhoto[]; setting
       </section>
 
       {current && index !== null && (
-        <div role="dialog" aria-modal="true" aria-label="Photo viewer" className="fixed inset-0 z-[70] flex items-center justify-center bg-night/95 p-4 text-ink md:p-12" onClick={(e) => e.target === e.currentTarget && setIndex(null)}>
+        <div role="dialog" aria-modal="true" aria-label={t('Photo viewer')} className="fixed inset-0 z-[70] flex items-center justify-center bg-night/95 p-4 text-ink md:p-12" onClick={(e) => e.target === e.currentTarget && setIndex(null)}>
           <figure key={current.id} className="page-in flex max-h-full w-full max-w-6xl flex-col items-center">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={full(current.url)} alt={current.caption || 'Wedding photo'} className="max-h-[78vh] w-auto object-contain" />
+            <img src={full(current.url)} alt={current.caption || t('Wedding photo')} className="max-h-[78vh] w-auto object-contain" />
             <figcaption className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm text-ink/75">
               <span>{current.caption}{current.caption && current.name ? ' · ' : ''}{current.name}</span>
               <span className="tabular-nums">{index + 1} / {items.length}</span>
               <button type="button" onClick={() => downloadOne(current, index)} className="eyebrow link-draw inline-flex items-center gap-2 text-gold-light">
-                <DownloadSimple aria-hidden size={16} weight="light" /> Download
+                <DownloadSimple aria-hidden size={16} weight="light" /> {t('Download')}
               </button>
             </figcaption>
           </figure>
-          <button ref={closeRef} type="button" onClick={() => setIndex(null)} aria-label="Close" className="absolute top-5 right-5 rounded-full p-3 hover:bg-white/10"><X size={26} weight="light" /></button>
+          <button ref={closeRef} type="button" onClick={() => setIndex(null)} aria-label={t('Close')} className="absolute top-5 right-5 rounded-full p-3 hover:bg-white/10"><X size={26} weight="light" /></button>
           {items.length > 1 && (
             <>
-              <button type="button" onClick={() => go(-1)} aria-label="Previous photo" className="absolute left-3 rounded-full p-3 hover:bg-white/10 md:left-6"><ArrowLeft size={26} weight="light" /></button>
-              <button type="button" onClick={() => go(1)} aria-label="Next photo" className="absolute right-3 rounded-full p-3 hover:bg-white/10 md:right-6"><ArrowRight size={26} weight="light" /></button>
+              <button type="button" onClick={() => go(-1)} aria-label={t('Previous photo')} className="absolute left-3 rounded-full p-3 hover:bg-white/10 md:left-6"><ArrowLeft size={26} weight="light" /></button>
+              <button type="button" onClick={() => go(1)} aria-label={t('Next photo')} className="absolute right-3 rounded-full p-3 hover:bg-white/10 md:right-6"><ArrowRight size={26} weight="light" /></button>
             </>
           )}
         </div>

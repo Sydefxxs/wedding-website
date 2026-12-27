@@ -60,7 +60,7 @@ export const placeholderContent: SiteContent = {
       guestbookIntro: 'A wish, a memory, some advice. Write it or say it out loud, and we’ll keep it forever.',
       guestbookClosed: false,
       capsuleHeading: 'A note for our first anniversary',
-      capsuleIntro: 'Write us something to open one year from now. We won’t be able to read it until then.',
+      capsuleIntro: 'Write us something to open on our first anniversary. We won’t read it until then.',
       capsuleClosed: false,
       clipsClosed: false,
       albumHeading: 'Our wedding day',

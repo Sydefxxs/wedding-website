@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { useT } from '@/lib/i18n/client'
 
 const parts = (ms: number) => {
   const s = Math.max(0, Math.floor(ms / 1000))
@@ -8,6 +9,7 @@ const parts = (ms: number) => {
 }
 
 export function Countdown({ to, className }: { to: string; className?: string }) {
+  const t = useT()
   const target = new Date(to).getTime()
   const [now, setNow] = useState<number | null>(null)
 
@@ -18,7 +20,7 @@ export function Countdown({ to, className }: { to: string; className?: string })
     return () => clearInterval(id)
   }, [])
 
-  if (now !== null && now >= target) return <p className={className}>Today’s the day.</p>
+  if (now !== null && now >= target) return <p className={className}>{t('Today’s the day.')}</p>
   const p = now === null ? null : parts(target - now)
   const items: [string, number | undefined][] = [
     ['Days', p?.days], ['Hours', p?.hours], ['Minutes', p?.minutes], ['Seconds', p?.seconds],
@@ -31,7 +33,7 @@ export function Countdown({ to, className }: { to: string; className?: string })
           <dd className="font-display text-4xl leading-none tabular-nums md:text-5xl">
             {v === undefined ? '—' : String(v).padStart(2, '0')}
           </dd>
-          <dt className="eyebrow mt-2 text-[0.65rem] opacity-80">{label}</dt>
+          <dt className="eyebrow mt-2 text-[0.65rem] opacity-80">{t(label)}</dt>
         </div>
       ))}
     </dl>

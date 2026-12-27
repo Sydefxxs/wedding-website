@@ -1,17 +1,18 @@
 'use client'
 
 import { useRef } from 'react'
-import Link from 'next/link'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
 import type { GalleryImage } from '@/lib/types'
+import { SiteLink, useT } from '@/lib/i18n/client'
 import { Photo } from '@/components/ui/Photo'
 
 gsap.registerPlugin(ScrollTrigger, useGSAP)
 
 /** Desktop: section pins and photos glide sideways as you scroll down. Mobile/reduced motion: swipeable row. */
 export function GalleryStrip({ images }: { images: GalleryImage[] }) {
+  const t = useT()
   const section = useRef<HTMLElement>(null)
   const track = useRef<HTMLDivElement>(null)
 
@@ -46,9 +47,9 @@ export function GalleryStrip({ images }: { images: GalleryImage[] }) {
         className="flex snap-x snap-mandatory items-center gap-5 overflow-x-auto px-5 [scrollbar-width:none] md:gap-8 md:overflow-visible md:px-[8vw] md:will-change-transform"
       >
         <div className="w-[78vw] shrink-0 snap-start md:w-[30vw]">
-          <p className="eyebrow mb-6 text-gold-light">Gallery</p>
-          <h2 className="text-h1">A few of our <em className="font-light text-gold-light">favorite</em> frames.</h2>
-          <Link href="/gallery" className="eyebrow link-draw mt-10 inline-block">See them all</Link>
+          <p className="eyebrow mb-6 text-gold-light">{t('Gallery')}</p>
+          <h2 className="text-h1">{t('A few of our')} <em className="font-light text-gold-light">{t('favorite')}</em> {t('frames.')}</h2>
+          <SiteLink href="/gallery" className="eyebrow link-draw mt-10 inline-block">{t('See them all')}</SiteLink>
         </div>
         {shown.map((img, i) => {
           const landscape = img.width > img.height

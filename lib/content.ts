@@ -3,22 +3,28 @@ import { defineQuery } from 'next-sanity'
 import { client } from '@/sanity/lib/client'
 import { isSanityConfigured } from '@/sanity/env'
 import { placeholderContent as P } from '@/content/placeholder'
+import { localize, spanishRecords } from './i18n/content'
+import type { Lang } from './i18n'
+import { SPANISH_FIELDS, esName } from './i18n/fields'
 import type { CustomSection, Img, SiteContent } from './types'
 
 const IMG = `{ alt, placeholder, hotspot, "asset": asset->{ url, metadata { lqip, dimensions { width, height } } } }`
+
+/** The couple's own Spanish wording for one kind of record, e.g. `nameEs, attireEs` */
+const es = (kind: string) => SPANISH_FIELDS[kind].map(esName).join(', ')
 
 const CONTENT_QUERY = defineQuery(`{
   "settings": *[_id == "siteSettings"][0]{
     ..., heroImage${IMG}, shareImage${IMG}, introImage${IMG}, registryImage${IMG}
   },
-  "events": *[_type == "event"] | order(start asc){ "id": _id, name, start, end, dayLabel, timeLabel, venue, address, mapUrl, attire, description, image${IMG} },
-  "story": *[_type == "storyMoment"] | order(order asc){ "id": _id, dateLabel, title, body, image${IMG} },
-  "people": *[_type == "person"] | order(order asc){ "id": _id, name, role, note, "group": coalesce(group, "padrinos"), image${IMG} },
-  "faqs": *[_type == "faq"] | order(order asc){ "id": _id, question, answer },
-  "registry": *[_type == "registryLink"] | order(order asc){ "id": _id, name, url, note },
-  "gallery": *[_type == "galleryImage" && hidden != true] | order(order asc){ "id": _id, caption, image${IMG} },
-  "album": *[_type == "albumPhoto" && hidden != true] | order(order asc){ "id": _id, caption, image${IMG} },
-  "pages": *[_type == "page" && defined(slug.current)]{ "slug": slug.current, title, eyebrow, sections[]{ ..., image${IMG} } }
+  "events": *[_type == "event"] | order(start asc){ "id": _id, name, start, end, dayLabel, timeLabel, venue, address, mapUrl, attire, description, ${es('event')}, image${IMG} },
+  "story": *[_type == "storyMoment"] | order(order asc){ "id": _id, dateLabel, title, body, ${es('storyMoment')}, image${IMG} },
+  "people": *[_type == "person"] | order(order asc){ "id": _id, name, role, note, "group": coalesce(group, "padrinos"), ${es('person')}, image${IMG} },
+  "faqs": *[_type == "faq"] | order(order asc){ "id": _id, question, answer, ${es('faq')} },
+  "registry": *[_type == "registryLink"] | order(order asc){ "id": _id, name, url, note, ${es('registryLink')} },
+  "gallery": *[_type == "galleryImage" && hidden != true] | order(order asc){ "id": _id, caption, ${es('galleryImage')}, image${IMG} },
+  "album": *[_type == "albumPhoto" && hidden != true] | order(order asc){ "id": _id, caption, ${es('albumPhoto')}, image${IMG} },
+  "pages": *[_type == "page" && defined(slug.current)]{ "slug": slug.current, title, eyebrow, ${es('page')}, sections[]{ ..., image${IMG} } }
 }`)
 
 type SanityImg = {
@@ -44,8 +50,12 @@ function toImg(i: SanityImg, fallback: Img): Img {
 const pick = <T,>(v: T | null | undefined, fb: T): T => (v === null || v === undefined || v === '' ? fb : v)
 const rotate = <T,>(arr: T[], i: number) => arr[i % arr.length]
 
-/** All site content. Cached; invalidated by the Sanity webhook (tag "content"). */
-export async function getContent(): Promise<SiteContent> {
+/** All site content, in the guest's language. Cached; invalidated by the Sanity webhook (tag "content"). */
+export async function getContent(lang: Lang = 'en'): Promise<SiteContent> {
+  return localize(lang, await loadContent(lang))
+}
+
+async function loadContent(lang: Lang): Promise<SiteContent> {
   'use cache'
   cacheTag('content')
 
@@ -64,6 +74,7 @@ export async function getContent(): Promise<SiteContent> {
     return P
   }
   cacheLife('max')
+  if (lang === 'es') spanishRecords(d)
   const s = d.settings
 
   return {
