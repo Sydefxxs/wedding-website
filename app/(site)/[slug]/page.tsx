@@ -9,6 +9,9 @@ import { ButtonLink } from '@/components/ui/Button'
 import type { CustomSection } from '@/lib/types'
 import { cn } from '@/lib/utils'
 
+// Pages made after the last deploy have no pre-built shell, so let their first visit wait for the content
+export const instant = false
+
 export async function generateStaticParams() {
   const { pages } = await getContent()
   return pages.length ? pages.map((p) => ({ slug: p.slug })) : [{ slug: 'things-to-do' }]
