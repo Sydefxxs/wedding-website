@@ -1,11 +1,12 @@
 import type { SiteSettings } from '@/lib/types'
+import type { T } from '@/lib/i18n'
 import { Photo } from '@/components/ui/Photo'
 import { ImageReveal } from '@/components/motion/ImageReveal'
 import { Reveal } from '@/components/motion/Reveal'
 import { SplitReveal } from '@/components/motion/SplitReveal'
 import { ButtonLink } from '@/components/ui/Button'
 
-export function Intro({ s }: { s: SiteSettings }) {
+export function Intro({ s, t }: { s: SiteSettings; t: T }) {
   const { intro } = s
   return (
     <section className="section-y container-x">
@@ -25,8 +26,8 @@ export function Intro({ s }: { s: SiteSettings }) {
             <p className="mt-8 max-w-[52ch] font-display text-h3 italic text-gold-light">{s.tagline}</p>
           </Reveal>
           <Reveal delay={350} className="mt-10 flex flex-wrap gap-4">
-            <ButtonLink href="/schedule">See the schedule</ButtonLink>
-            <ButtonLink href="/story" variant="secondary" arrow={false}>Our story</ButtonLink>
+            <ButtonLink href="/schedule">{t('See the schedule')}</ButtonLink>
+            <ButtonLink href="/story" variant="secondary" arrow={false}>{t('Our Story')}</ButtonLink>
           </Reveal>
         </div>
       </div>

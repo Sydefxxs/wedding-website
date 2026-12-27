@@ -4,13 +4,19 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import type { NavLink } from '@/lib/types'
+import { localHref, otherLangPath } from '@/lib/i18n'
+import { SiteLink, useLang, useT } from '@/lib/i18n/client'
 import { cn } from '@/lib/utils'
 import { Monogram } from '@/components/ui/Monogram'
 import { getLenis } from '@/components/motion/SmoothScroll'
 
 export function Nav({ links, a, b, dateLabel }: { links: NavLink[]; a: string; b: string; dateLabel: string }) {
+  const t = useT()
+  const lang = useLang()
   const pathname = usePathname()
-  const isHome = pathname === '/'
+  const isHome = pathname === '/' || pathname === '/es'
+  const other = lang === 'en' ? 'es' : 'en'
+  const isCurrent = (href: string) => pathname === localHref(lang, href)
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
   const menuBtn = useRef<HTMLButtonElement>(null)
@@ -50,7 +56,7 @@ export function Nav({ links, a, b, dateLabel }: { links: NavLink[]; a: string; b
   return (
     <>
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-paper">
-        Skip to content
+        {t('Skip to content')}
       </a>
       <header
         className={cn(
@@ -61,37 +67,46 @@ export function Nav({ links, a, b, dateLabel }: { links: NavLink[]; a: string; b
         )}
       >
         <div className="container-x flex items-center justify-between gap-6">
-          <Link href="/" className="flex items-center gap-3" aria-label="Home">
+          <SiteLink href="/" className="flex items-center gap-3" aria-label={t('Home')}>
             <Monogram a={a} b={b} dark={overHero} className="w-11 text-[2.6rem]" />
-            <span className="hidden eyebrow text-[0.7rem] opacity-80 sm:inline">{dateLabel}</span>
-          </Link>
+            <span className="hidden eyebrow text-[0.7rem] whitespace-nowrap opacity-80 sm:inline xl:hidden 2xl:inline">{dateLabel}</span>
+          </SiteLink>
 
-          <nav aria-label="Main" className="hidden lg:block">
-            <ul className="flex items-center gap-7">
+          <nav aria-label={t('Main')} className="hidden xl:block">
+            <ul className="flex items-center gap-5 whitespace-nowrap 2xl:gap-7">
               {links.map((l) => (
                 <li key={l.href}>
-                  <Link href={l.href} aria-current={pathname === l.href ? 'page' : undefined} className="eyebrow link-draw py-1 text-[0.72rem]">
+                  <SiteLink href={l.href} aria-current={isCurrent(l.href) ? 'page' : undefined} className="eyebrow link-draw py-1 text-[0.68rem] tracking-[0.14em] 2xl:text-[0.72rem] 2xl:tracking-[0.2em]">
                     {l.label}
-                  </Link>
+                  </SiteLink>
                 </li>
               ))}
             </ul>
           </nav>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
             <Link
+              href={otherLangPath(pathname)}
+              hrefLang={other}
+              lang={other}
+              aria-label={other === 'es' ? 'Ver en español' : 'View in English'}
+              className="eyebrow flex h-11 min-w-11 items-center justify-center text-[0.72rem]"
+            >
+              <span className="link-draw">{other === 'es' ? 'Español' : 'English'}</span>
+            </Link>
+            <SiteLink
               href="/rsvp"
               className="eyebrow inline-flex h-10 items-center rounded-full bg-primary px-5 text-[0.72rem] text-primary-ink transition-colors duration-500 hover:bg-primary-hover"
             >
-              RSVP
-            </Link>
+              {t('RSVP')}
+            </SiteLink>
             <button
               ref={menuBtn}
               type="button"
-              className="relative flex h-10 w-10 items-center justify-center lg:hidden"
+              className="relative flex h-10 w-10 items-center justify-center xl:hidden"
               aria-expanded={open}
               aria-controls="mobile-menu"
-              aria-label={open ? 'Close menu' : 'Open menu'}
+              aria-label={open ? t('Close menu') : t('Open menu')}
               onClick={() => setOpen((o) => !o)}
             >
               <span className={cn('absolute h-px w-6 bg-current transition-transform duration-500 ease-out-expo', open ? 'rotate-45' : '-translate-y-1')} />
@@ -105,23 +120,23 @@ export function Nav({ links, a, b, dateLabel }: { links: NavLink[]; a: string; b
       <div
         id="mobile-menu"
         className={cn(
-          'fixed inset-0 z-40 flex flex-col bg-paper px-6 pt-28 pb-10 transition-[clip-path] duration-700 ease-out-expo lg:hidden',
+          'fixed inset-0 z-40 flex flex-col bg-paper px-6 pt-28 pb-10 transition-[clip-path] duration-700 ease-out-expo xl:hidden',
           open ? '[clip-path:inset(0_0_0_0)]' : 'pointer-events-none [clip-path:inset(0_0_100%_0)]',
         )}
         aria-hidden={!open}
         inert={!open}
       >
-        <nav aria-label="Mobile">
+        <nav aria-label={t('Menu')}>
           <ul className="space-y-1">
-            {[{ label: 'Home', href: '/' }, ...links, { label: 'RSVP', href: '/rsvp' }].map((l, i) => (
+            {[{ label: t('Home'), href: '/' }, ...links, { label: t('RSVP'), href: '/rsvp' }].map((l, i) => (
               <li key={l.href} className="overflow-hidden">
-                <Link
+                <SiteLink
                   href={l.href}
                   className={cn('block font-display text-[2.6rem] leading-[1.15] transition-transform duration-700 ease-out-expo', open ? 'translate-y-0' : 'translate-y-full')}
                   style={{ transitionDelay: open ? `${120 + i * 50}ms` : '0ms' } as CSSProperties}
                 >
                   {l.label}
-                </Link>
+                </SiteLink>
               </li>
             ))}
           </ul>

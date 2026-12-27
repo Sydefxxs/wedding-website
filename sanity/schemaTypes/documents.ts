@@ -244,6 +244,7 @@ export const rsvp = defineType({
     defineField({ name: 'phone', type: 'string' }),
     defineField({ name: 'dietary', type: 'text' }),
     defineField({ name: 'song', title: 'Song request', type: 'string' }),
+    defineField({ name: 'lang', title: 'Language they replied in', type: 'string', options: { list: [{ title: 'English', value: 'en' }, { title: 'Spanish', value: 'es' }] } }),
     defineField({ name: 'message', type: 'text' }),
     defineField({ name: 'submittedAt', type: 'datetime' }),
     defineField({ name: 'guest', title: 'Matched guest list entry', type: 'reference', to: [{ type: 'guest' }] }),

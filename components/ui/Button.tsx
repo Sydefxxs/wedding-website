@@ -1,6 +1,6 @@
-import Link from 'next/link'
 import type { ComponentProps, ReactNode } from 'react'
 import { ArrowRight } from '@phosphor-icons/react/dist/ssr'
+import { SiteLink } from '@/lib/i18n/client'
 import { cn } from '@/lib/utils'
 
 type Variant = 'primary' | 'secondary' | 'light'
@@ -22,7 +22,7 @@ function Arrow() {
   return <ArrowRight aria-hidden size={16} weight="light" className="transition-transform duration-500 ease-out-expo group-hover:translate-x-1" />
 }
 
-export function ButtonLink({ href, children, variant = 'primary', className, arrow = true, ...rest }: { href: string; children: ReactNode; variant?: Variant; className?: string; arrow?: boolean } & Omit<ComponentProps<typeof Link>, 'href'>) {
+export function ButtonLink({ href, children, variant = 'primary', className, arrow = true, ...rest }: { href: string; children: ReactNode; variant?: Variant; className?: string; arrow?: boolean } & Omit<ComponentProps<typeof SiteLink>, 'href'>) {
   const external = /^https?:/.test(href) || href.startsWith('data:')
   if (external) {
     return (
@@ -33,10 +33,10 @@ export function ButtonLink({ href, children, variant = 'primary', className, arr
     )
   }
   return (
-    <Link href={href} className={buttonClass(variant, className)} {...rest}>
+    <SiteLink href={href} className={buttonClass(variant, className)} {...rest}>
       {children}
       {arrow && <Arrow />}
-    </Link>
+    </SiteLink>
   )
 }
 

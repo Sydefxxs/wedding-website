@@ -1,3 +1,5 @@
+import { SPANISH_FIELDS, esName } from '../i18n/fields'
+
 /**
  * What the dashboard can edit. One list drives the forms, the checks on the server and what gets saved,
  * so adding a field here is all it takes (plus the Sanity schema and lib/content.ts).
@@ -26,6 +28,14 @@ const area = (name: string, label: string, o: Partial<Field> = {}): Field => ({ 
 const photo = (name: string, label: string, o: Partial<Field> = {}): Field => ({ name, label, type: 'photo', ...o })
 
 const LINK_HINT = 'A page on this site, like /rsvp, or a full web address starting with https://'
+
+/** Adds a Spanish box for each text guests can read in Spanish (see lib/i18n/fields.ts). */
+function withSpanish(kind: string, fields: Field[]): Field[] {
+  const extra = fields
+    .filter((f) => SPANISH_FIELDS[kind]?.includes(f.name))
+    .map((f): Field => ({ ...f, name: esName(f.name), label: `${f.label}, in Spanish`, required: false, initial: undefined, hint: 'Optional. If it’s empty, Spanish readers see your English text.' }))
+  return [...fields.map((f) => (f.of ? { ...f, of: Object.fromEntries(Object.entries(f.of).map(([k, row]) => [k, { ...row, fields: withSpanish(k, row.fields) }])) } : f)), ...extra]
+}
 
 const pageBlocks: Field['of'] = {
   richText: { label: 'Text', fields: [text('heading', 'Heading'), area('body', 'Text', { required: true })] },
@@ -60,7 +70,7 @@ export type Section = {
   collection?: Collection
 }
 
-export const SECTIONS: Section[] = [
+const BASE_SECTIONS: Section[] = [
   {
     slug: 'home',
     title: 'Home page',
@@ -220,6 +230,12 @@ export const SECTIONS: Section[] = [
     },
   },
 ]
+
+export const SECTIONS: Section[] = BASE_SECTIONS.map((s) => ({
+  ...s,
+  settings: s.settings && { ...s.settings, fields: withSpanish('siteSettings', s.settings.fields) },
+  collection: s.collection && { ...s.collection, fields: withSpanish(s.collection.kind, s.collection.fields) },
+}))
 
 export const PHOTO_SETTINGS: Field[] = [
   { name: 'guestUploadsOpen', label: 'Guests can add photos', type: 'toggle' },

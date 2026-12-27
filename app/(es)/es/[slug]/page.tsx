@@ -1,0 +1,12 @@
+import type { Metadata } from 'next'
+import { CustomPage, customPageParams, customPageTitle } from '@/components/pages/CustomPage'
+
+export const generateStaticParams = customPageParams
+
+type Props = { params: Promise<{ slug: string }> }
+
+export const generateMetadata = async ({ params }: Props): Promise<Metadata> => customPageTitle('es', (await params).slug)
+
+export default async function Page({ params }: Props) {
+  return <CustomPage lang="es" slug={(await params).slug} />
+}

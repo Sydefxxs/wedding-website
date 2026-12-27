@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { isSanityConfigured } from '@/sanity/env'
 import { writeClient } from '@/sanity/lib/write-client'
 import { getContent } from '@/lib/content'
+import { tr } from '@/lib/i18n'
 import { privateId } from '@/lib/private-ids'
 import { partySize, type RsvpInput, type RsvpResult } from '@/lib/rsvp'
 
@@ -43,24 +44,26 @@ const Rsvp = z.object({
   song: text(200),
   message: text(2000),
   website: z.string().optional(),
+  lang: z.enum(['en', 'es']).optional(),
 })
 
 export async function submitRsvp(input: RsvpInput): Promise<RsvpResult> {
+  const t = tr(input?.lang === 'es' ? 'es' : 'en')
   const parsed = Rsvp.safeParse(input)
-  if (!parsed.success) return { ok: false, error: 'Something looks off in the form — please check it and try again.' }
+  if (!parsed.success) return { ok: false, error: t('Something looks off in the form — please check it and try again.') }
   const d = parsed.data
   if (d.website) return { ok: true } // bot filled the hidden field; pretend it worked
-  if (await limited()) return { ok: false, error: 'Too many tries — please wait a few minutes.' }
+  if (await limited()) return { ok: false, error: t('Too many tries — please wait a few minutes.') }
 
-  const { settings } = await getContent()
+  const { settings } = await getContent(d.lang)
   if (new Date() > new Date(settings.rsvpDeadline)) {
-    return { ok: false, error: `RSVPs closed on ${settings.rsvpDeadlineLabel} — please reach out to us directly${settings.contactEmail ? ` at ${settings.contactEmail}` : ''}.` }
+    return { ok: false, error: `${t('RSVPs closed on {date} — please reach out to us directly.', { date: settings.rsvpDeadlineLabel })}${settings.contactEmail ? ` ${settings.contactEmail}` : ''}` }
   }
   if (d.attending) {
-    if (d.adults < 1) return { ok: false, error: 'Please include at least one adult (you!).' }
-    if (!settings.rsvp.plusOnes && d.plusOnes > 0) return { ok: false, error: 'Plus ones aren’t available — please reach out to us.' }
+    if (d.adults < 1) return { ok: false, error: t('Please include at least one adult (you!).') }
+    if (!settings.rsvp.plusOnes && d.plusOnes > 0) return { ok: false, error: t('Plus ones aren’t available — please reach out to us.') }
     if (partySize(d) > settings.rsvp.maxParty) {
-      return { ok: false, error: `That’s more than ${settings.rsvp.maxParty} people — please reach out to us and we’ll sort it out together.` }
+      return { ok: false, error: t('That’s more than {n} people — please reach out to us and we’ll sort it out together.', { n: settings.rsvp.maxParty }) }
     }
   }
 
@@ -92,6 +95,7 @@ export async function submitRsvp(input: RsvpInput): Promise<RsvpResult> {
     dietary: (d.attending && d.dietary) || undefined,
     song: (d.attending && d.song) || undefined,
     message: d.message || undefined,
+    lang: d.lang ?? 'en',
     submittedAt: new Date().toISOString(),
   })
   return { ok: true }

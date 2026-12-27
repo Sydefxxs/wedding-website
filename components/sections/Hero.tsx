@@ -1,4 +1,5 @@
 import type { SiteSettings } from '@/lib/types'
+import type { T } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import { Photo } from '@/components/ui/Photo'
 import { Parallax } from '@/components/motion/Parallax'
@@ -12,7 +13,7 @@ import { ButtonLink } from '@/components/ui/Button'
  * Portrait photo → full-bleed on phones, and on desktop a tall photo panel beside our names
  * (so a vertical photo is shown whole instead of being cropped to a strip).
  */
-export function Hero({ s }: { s: SiteSettings }) {
+export function Hero({ s, t }: { s: SiteSettings; t: T }) {
   const portrait = s.heroImage.height > s.heroImage.width
 
   return (
@@ -35,7 +36,7 @@ export function Hero({ s }: { s: SiteSettings }) {
 
       <div className={cn('w-full px-5 pb-14 md:pb-20', portrait ? 'md:pr-[50vw] md:pl-[6vw]' : 'container-x')}>
         <Reveal immediate delay={500}>
-          <p className="eyebrow mb-6 text-gold-light [text-shadow:0_1px_14px_rgba(0,0,0,.55)]">We’re getting married</p>
+          <p className="eyebrow mb-6 text-gold-light [text-shadow:0_1px_14px_rgba(0,0,0,.55)]">{t('We’re getting married')}</p>
         </Reveal>
 
         <h1 className={cn('font-display font-light', portrait ? 'text-display md:text-[min(9.5rem,9.2vw)]' : 'text-display')}>
@@ -57,13 +58,13 @@ export function Hero({ s }: { s: SiteSettings }) {
             <Countdown to={s.date} className="flex gap-6 md:gap-8" />
           </Reveal>
           <Reveal immediate delay={1700} className={portrait ? undefined : 'ml-auto'}>
-            <ButtonLink href="/rsvp">RSVP</ButtonLink>
+            <ButtonLink href="/rsvp">{t('RSVP')}</ButtonLink>
           </Reveal>
         </div>
       </div>
 
       <div aria-hidden className="absolute right-6 bottom-10 hidden flex-col items-center gap-3 md:flex">
-        <span className="eyebrow text-[0.6rem] text-white/80 [writing-mode:vertical-rl]">Scroll</span>
+        <span className="eyebrow text-[0.6rem] text-white/80 [writing-mode:vertical-rl]">{t('Scroll')}</span>
         <span className="block h-14 w-px overflow-hidden bg-white/25"><span className="scrollcue block h-full w-full bg-white" /></span>
       </div>
     </section>

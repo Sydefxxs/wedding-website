@@ -3,12 +3,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, X } from '@phosphor-icons/react'
 import type { GalleryImage } from '@/lib/types'
+import { useT } from '@/lib/i18n/client'
 import { Photo } from '@/components/ui/Photo'
 import { ImageReveal } from '@/components/motion/ImageReveal'
 import { getLenis } from '@/components/motion/SmoothScroll'
 
 /** Masonry gallery with an accessible, swipeable, keyboard-friendly lightbox. */
 export function GalleryGrid({ images }: { images: GalleryImage[] }) {
+  const t = useT()
   const [index, setIndex] = useState<number | null>(null)
   const lastTrigger = useRef<HTMLButtonElement | null>(null)
   const closeBtn = useRef<HTMLButtonElement>(null)
@@ -53,7 +55,7 @@ export function GalleryGrid({ images }: { images: GalleryImage[] }) {
                 lastTrigger.current = e.currentTarget
                 setIndex(i)
               }}
-              aria-label={`Open photo: ${img.alt}`}
+              aria-label={`${t('Open photo')}: ${img.alt}`}
             >
               <Photo image={img} fill={false} sizes="(min-width: 768px) 33vw, 50vw" imgClassName="transition-transform duration-[1.6s] ease-out-expo group-hover:scale-[1.04]" />
             </button>
@@ -65,7 +67,7 @@ export function GalleryGrid({ images }: { images: GalleryImage[] }) {
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="Photo viewer"
+          aria-label={t('Photo viewer')}
           className="fixed inset-0 z-[70] flex items-center justify-center bg-night/95 p-4 text-ink md:p-12"
           onClick={(e) => e.target === e.currentTarget && close()}
           onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
@@ -82,9 +84,9 @@ export function GalleryGrid({ images }: { images: GalleryImage[] }) {
               {current.caption ?? current.alt} <span className="ml-3 tabular-nums">{(index ?? 0) + 1} / {images.length}</span>
             </figcaption>
           </figure>
-          <button ref={closeBtn} type="button" onClick={close} aria-label="Close" className="absolute top-5 right-5 rounded-full p-3 hover:bg-white/10"><X size={26} weight="light" /></button>
-          <button type="button" onClick={() => go(-1)} aria-label="Previous photo" className="absolute left-3 rounded-full p-3 hover:bg-white/10 md:left-6"><ArrowLeft size={26} weight="light" /></button>
-          <button type="button" onClick={() => go(1)} aria-label="Next photo" className="absolute right-3 rounded-full p-3 hover:bg-white/10 md:right-6"><ArrowRight size={26} weight="light" /></button>
+          <button ref={closeBtn} type="button" onClick={close} aria-label={t('Close')} className="absolute top-5 right-5 rounded-full p-3 hover:bg-white/10"><X size={26} weight="light" /></button>
+          <button type="button" onClick={() => go(-1)} aria-label={t('Previous photo')} className="absolute left-3 rounded-full p-3 hover:bg-white/10 md:left-6"><ArrowLeft size={26} weight="light" /></button>
+          <button type="button" onClick={() => go(1)} aria-label={t('Next photo')} className="absolute right-3 rounded-full p-3 hover:bg-white/10 md:right-6"><ArrowRight size={26} weight="light" /></button>
         </div>
       )}
     </>
