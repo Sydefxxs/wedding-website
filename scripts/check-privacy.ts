@@ -4,6 +4,8 @@
  *   npm run check-privacy             # save a test RSVP + guest, try to read them signed out, delete them
  *   npm run check-privacy -- --move   # first move RSVPs/guests with public IDs to private ones
  *
+ * Photo files themselves stay on Sanity's public image server: anyone with a photo's exact link can open it.
+ *
  * Runs in GitHub Actions on a public repo, so it only ever prints counts — never names or contact details.
  */
 import { createClient } from 'next-sanity'
@@ -68,14 +70,14 @@ async function check() {
     ])
     console.log(`Test records saved: ${saved.length} of 2`)
     console.log(`Test records a stranger can read: ${leaked.length}`)
-    console.log(`Existing RSVPs/guests a stranger can read: ${exposed}`)
+    console.log(`Existing RSVPs, guests and guest photos a stranger can read: ${exposed}`)
     if (saved.length !== 2) throw new Error('The test records were not saved.')
     if (leaked.length) throw new Error('A stranger could read the test records.')
   } finally {
     await editor.transaction().delete(rsvp).delete(guest).commit()
   }
   if (exposed) throw new Error('Some records are still public. Run this again with "move" turned on.')
-  console.log('✓ RSVPs and the guest list are private.')
+  console.log('✓ RSVPs, the guest list and guest photo records are private.')
 }
 
 async function main() {

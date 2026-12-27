@@ -54,15 +54,13 @@ export async function getContent(): Promise<SiteContent> {
   }
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const d: any = await client.fetch(CONTENT_QUERY).catch((e) => {
-    console.error('[content] Sanity fetch failed, using placeholders', e)
-    return null
-  })
+  const d: any = await client.fetch(CONTENT_QUERY) // if Sanity is down this throws, so Next keeps the last good pages instead of caching starter text
   if (!d?.settings) {
-    cacheLife('minutes') // try again soon instead of keeping the starter content after a hiccup
+    cacheLife('minutes') // nothing loaded yet: try again soon
     return P
   }
-  cacheLife('max')
+  // The webhook refreshes edits within seconds; without it they still show up within the hour
+  cacheLife({ stale: 300, revalidate: 3600, expire: 31_536_000 })
   const s = d.settings
 
   return {

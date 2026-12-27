@@ -3,7 +3,8 @@
 # Needs repo settings → Secrets and variables → Actions:
 #   Variable  SANITY_PROJECT_ID        (the project ID from sanity.io/manage)
 #   Secret    SANITY_API_WRITE_TOKEN   (an Editor token from sanity.io/manage → API → Tokens)
-# Safe to re-run: it replaces the starter documents, it never touches RSVPs or guest photos.
+# Safe to re-run: once content is loaded it keeps your edits, RSVPs and guest photos, and only
+# corrects outdated starter FAQ answers nobody has edited.
 name: Load content into Sanity
 
 on:

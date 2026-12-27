@@ -52,6 +52,15 @@ export async function submitRsvp(input: RsvpInput): Promise<RsvpResult> {
   if (d.website) return { ok: true } // bot filled the hidden field; pretend it worked
   if (await limited()) return { ok: false, error: 'Too many tries — please wait a few minutes.' }
 
+  try {
+    return await save(d)
+  } catch (err) {
+    console.error('[rsvp] save failed', err instanceof Error ? err.message : 'unknown error')
+    return { ok: false, error: 'We couldn’t save your RSVP just now. Your answers are still here, so please try again in a minute.' }
+  }
+}
+
+async function save(d: z.infer<typeof Rsvp>): Promise<RsvpResult> {
   const { settings } = await getContent()
   if (new Date() > new Date(settings.rsvpDeadline)) {
     return { ok: false, error: `RSVPs closed on ${settings.rsvpDeadlineLabel} — please reach out to us directly${settings.contactEmail ? ` at ${settings.contactEmail}` : ''}.` }
@@ -71,8 +80,15 @@ export async function submitRsvp(input: RsvpInput): Promise<RsvpResult> {
 
   // If the couple keeps a guest list, link this reply to it (only used for "who hasn't replied yet").
   const n = norm(d.name)
+  // A person's name wins; a family name only counts if one family has it (there may be several "The Garza Family").
   const guest = await writeClient
-    .fetch<string | null>(`*[_type == "guest" && ($n in searchNames || count(members[lower(@) == $n]) > 0 || lower(household) == $f)][0]._id`, { n, f: norm(d.family) })
+    .fetch<string | null>(
+      `coalesce(
+        *[_type == "guest" && ($n in searchNames || count(members[lower(@) == $n]) > 0)][0]._id,
+        select(count(*[_type == "guest" && lower(household) == $f]) == 1 => *[_type == "guest" && lower(household) == $f][0]._id)
+      )`,
+      { n, f: norm(d.family) },
+    )
     .catch(() => null)
 
   await writeClient.create({
