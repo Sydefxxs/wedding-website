@@ -1,0 +1,89 @@
+/**
+ * Proves that strangers can't read RSVPs or the guest list, and moves any old public records.
+ *
+ *   npm run check-privacy             # save a test RSVP + guest, try to read them signed out, delete them
+ *   npm run check-privacy -- --move   # first move RSVPs/guests with public IDs to private ones
+ *
+ * Runs in GitHub Actions on a public repo, so it only ever prints counts — never names or contact details.
+ */
+import { createClient } from 'next-sanity'
+import { PRIVATE_TYPES, privateId, toPrivateId, type PrivateType } from '../lib/private-ids'
+
+const MOVE = process.argv.includes('--move')
+const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID
+const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET || 'production'
+const token = process.env.SANITY_API_WRITE_TOKEN
+if (!projectId || !token) {
+  console.error('Missing NEXT_PUBLIC_SANITY_PROJECT_ID or SANITY_API_WRITE_TOKEN — see docs/SETUP.md')
+  process.exit(1)
+}
+
+const options = { projectId, dataset, apiVersion: '2026-10-01', useCdn: false, perspective: 'raw' as const }
+const editor = createClient({ ...options, token })
+const stranger = createClient(options)
+
+type Doc = { _id: string; _type: PrivateType; guest?: { _ref: string }; [key: string]: unknown }
+
+async function movePublicRecords() {
+  const docs = await editor.fetch<Doc[]>(`*[_type in $types]`, { types: PRIVATE_TYPES })
+  const moved = new Map(docs.map((d) => [d._id, toPrivateId(d._type, d._id)] as const).filter(([from, to]) => from !== to))
+  const tx = editor.transaction()
+  let relinked = 0
+  for (const doc of docs) {
+    const to = moved.get(doc._id)
+    const ref = doc.guest && moved.get(doc.guest._ref)
+    const guest = ref ? { ...doc.guest, _ref: ref } : doc.guest
+    if (to) {
+      const copy: Record<string, unknown> = { ...doc, _id: to, ...(guest ? { guest } : {}) }
+      delete copy._rev
+      delete copy._updatedAt
+      tx.create(copy as Doc) // fails, changing nothing, if the private ID is already taken
+      tx.delete(doc._id)
+    } else if (ref) {
+      tx.patch(doc._id, (p) => p.set({ guest }))
+      relinked++
+    }
+  }
+  if (moved.size) await tx.commit()
+  console.log(`Moved ${moved.size} records to private IDs${relinked ? `, relinked ${relinked}` : ''}.`)
+}
+
+async function check() {
+  const exposed = await stranger.fetch<number>(`count(*[_type in $types])`, { types: PRIVATE_TYPES })
+  const guest = privateId('guest')
+  const rsvp = privateId('rsvp')
+  const tests = `*[_id in $ids]{ _id }`
+  try {
+    await editor
+      .transaction()
+      .create({ _id: guest, _type: 'guest', household: 'Privacy check', members: ['Privacy check'] })
+      .create({
+        _id: rsvp, _type: 'rsvp', name: 'Privacy check', household: 'Privacy check', attending: false,
+        guest: { _type: 'reference', _ref: guest }, submittedAt: new Date().toISOString(),
+      })
+      .commit()
+    const [saved, leaked] = await Promise.all([
+      editor.fetch<unknown[]>(tests, { ids: [guest, rsvp] }),
+      stranger.fetch<unknown[]>(tests, { ids: [guest, rsvp] }),
+    ])
+    console.log(`Test records saved: ${saved.length} of 2`)
+    console.log(`Test records a stranger can read: ${leaked.length}`)
+    console.log(`Existing RSVPs/guests a stranger can read: ${exposed}`)
+    if (saved.length !== 2) throw new Error('The test records were not saved.')
+    if (leaked.length) throw new Error('A stranger could read the test records.')
+  } finally {
+    await editor.transaction().delete(rsvp).delete(guest).commit()
+  }
+  if (exposed) throw new Error('Some records are still public. Run this again with "move" turned on.')
+  console.log('✓ RSVPs and the guest list are private.')
+}
+
+async function main() {
+  if (MOVE) await movePublicRecords()
+  await check()
+}
+
+main().catch((err) => {
+  console.error(`✗ ${err instanceof Error ? err.message : err}`)
+  process.exit(1)
+})

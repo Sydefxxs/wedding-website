@@ -11,6 +11,7 @@
  */
 import { createClient } from 'next-sanity'
 import { readFile } from 'node:fs/promises'
+import { privateId } from '../lib/private-ids'
 
 const [file, ...flags] = process.argv.slice(2)
 const COMMIT = flags.includes('--commit')
@@ -57,6 +58,10 @@ async function main() {
   const client = projectId ? createClient({ projectId, dataset: process.env.NEXT_PUBLIC_SANITY_DATASET || 'production', apiVersion: '2026-10-01', token, useCdn: false }) : null
   const eventIds: string[] = client ? await client.fetch(`*[_type == "event"]._id`) : []
 
+  // Two families can share a name ("The Garza Family"): those IDs also get the first person's name
+  const households = lines.map((cells) => slug(cells[hi] ?? ''))
+  const ids = new Set<string>()
+
   const seen = new Map<string, string>()
   const docs = lines.map((cells, n) => {
     const household = cells[hi]?.trim()
@@ -75,8 +80,13 @@ async function main() {
       }
       return true
     })
+    const base = slug(household)
+    const shared = households.filter((h) => h === base).length > 1
+    const _id = privateId('guest', shared ? `${base}-${slug(members[0])}` : base)
+    if (ids.has(_id)) throw new Error(`Row ${n + 2}: "${household}" with "${members[0]}" is in the file twice`)
+    ids.add(_id)
     return {
-      _id: `guest-${slug(household)}`,
+      _id,
       _type: 'guest',
       household,
       members,

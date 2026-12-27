@@ -12,6 +12,7 @@ import { createClient } from 'next-sanity'
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { placeholderContent as C } from '../content/placeholder'
+import { privateId } from '../lib/private-ids'
 import type { Img } from '../lib/types'
 
 const args = new Set(process.argv.slice(2))
@@ -134,7 +135,7 @@ async function main() {
   }
   if (args.has('--demo-guest')) {
     docs.push({
-      _id: 'guest-demo', _type: 'guest', household: 'Test Guest', members: ['Test Guest'], searchNames: ['test guest'],
+      _id: privateId('guest', 'demo'), _type: 'guest', household: 'Test Guest', members: ['Test Guest'], searchNames: ['test guest'],
       events: C.events.map((e, i) => ({ _key: key(i), _type: 'reference', _ref: `event-${e.id}` })),
     })
   }

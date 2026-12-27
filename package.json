@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "seed": "node --env-file-if-exists=.env.local --import tsx scripts/seed-sanity.ts",
     "import-guests": "node --env-file-if-exists=.env.local --import tsx scripts/import-guests.ts",
+    "check-privacy": "node --env-file-if-exists=.env.local --import tsx scripts/check-privacy.ts",
     "add-photo": "node scripts/add-photo.mjs",
     "placeholders": "node scripts/generate-placeholders.mjs"
   },
